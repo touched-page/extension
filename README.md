@@ -4,9 +4,9 @@
 
 **One-click cross-medium capture (Manifest V3), multi-source linking, and declarative site-rules engine for [touched.page](https://touched.page) & [touched-node](https://github.com/touched-page/touched-node).**
 
-[![CI](https://github.com/touched-page/extension/actions/workflows/ci.yml/badge.svg)](https://github.com/touched-page/extension/actions/workflows/ci.yml) [![Manifest V3](https://img.shields.io/badge/Chrome%20%2F%20Edge-Manifest%20V3-2563EB)](https://touched.page/extension.zip) [![Starter Pack](https://img.shields.io/badge/starter--rules-12%20sites%20%2F%2014%20rules-059669)](./rules/starter.json) [![License: MIT](https://img.shields.io/badge/license-MIT-3B82F6)](./LICENSE) [![Docs](https://img.shields.io/badge/docs-touched--page.github.io-0F172A)](https://touched-page.github.io/guide/extension)
+[![CI](https://github.com/touched-page/extension/actions/workflows/ci.yml/badge.svg)](https://github.com/touched-page/extension/actions/workflows/ci.yml) [![Manifest V3](https://img.shields.io/badge/Chrome%20%2F%20Edge-Manifest%20V3-2563EB)](https://touched.page/extension.zip) [![Starter Pack](https://img.shields.io/badge/starter--rules-12%20sites%20%2F%2014%20rules-059669)](./rules/starter.json) [![License: MIT](https://img.shields.io/badge/license-MIT-3B82F6)](./LICENSE) [![Rule Validator](https://img.shields.io/badge/validator-Interactive%20Tool-0F172A)](https://touched-page.github.io/guide/extension#interactive-rule-pack-validator)
 
-English | [简体中文](./README.zh-CN.md) | [Full Documentation](https://touched-page.github.io/guide/extension)
+English | [简体中文](./README.zh-CN.md) | [Extension Guide](https://touched-page.github.io/guide/extension) | [Interactive Rule Validator](https://touched-page.github.io/guide/extension#interactive-rule-pack-validator) | [Architecture](https://touched-page.github.io/guide/architecture)
 
 </div>
 
@@ -20,11 +20,11 @@ English | [简体中文](./README.zh-CN.md) | [Full Documentation](https://touch
 
 ## Why This Extension Exists
 
-Maintaining a cross-medium library only works if logging a game, book, movie, or album takes three seconds—right on the page you are already viewing. This MV3 extension extracts canonical `namespace:externalId` keys, multilingual titles, covers, and NSFW signals locally in your browser, links duplicate entries across platforms, and talks directly to either `touched.page` or your self-hosted `touched-node`.
+A cross-medium media library only sticks if logging a game, book, movie, or album takes three seconds right on the page you are reading. This MV3 extension extracts canonical `namespace:externalId` keys, multilingual titles, covers, and NSFW signals locally in your browser, links duplicate sources across sites, and writes directly to `touched.page` or your self-hosted `touched-node`.
 
-- **Zero remote JavaScript**: Community rules use declarative JSON (`touched.page/site-rules/v1` — CSS selectors, JSON-LD dot paths, bounded safe regex) and pass strict Chrome Web Store MV3 constraints.
+- **No remote JavaScript**: Community packs contain JSON rules: CSS selectors, JSON-LD paths, and bounded regular expressions.
 - **Multi-source work linking**: Attach Steam + Douban + VNDB + Bangumi links to the same canonical work without leaving the popup.
-- **Built-in Rule Store**: 1-click subscribe to [`touched-page/extension-store`](https://github.com/touched-page/extension-store) packs or test custom JSON rules live on the current tab.
+- **Built-in Rule Store & Browser Validator**: 1-click install packs from [`touched-page/extension-store`](https://github.com/touched-page/extension-store), or test new site rules live in the **[Interactive Rule Pack Validator](https://touched-page.github.io/guide/extension#interactive-rule-pack-validator)**.
 
 ## Capture Pipeline
 
@@ -70,11 +70,11 @@ Raw subscription URL:
 https://raw.githubusercontent.com/touched-page/extension/main/rules/starter.json
 ```
 
-## 5-Minute Custom Rule Quick Start
+## 60-Second Custom Rule Authoring & PR Flow
 
-1. Read the schema and security boundaries in [docs/SITE-RULES.md](./docs/SITE-RULES.md).
-2. Open the **Site Rules** panel in the extension, import your JSON pack, open a target work page, and click **Test current page**.
-3. Share it with every user by opening a 10-line PR to [`touched-page/extension-store`](https://github.com/touched-page/extension-store).
+1. Open the **[Interactive Rule Pack Validator & URL Tester](https://touched-page.github.io/guide/extension#interactive-rule-pack-validator)** to verify ReDoS/schema safety, test live URL extraction (e.g. `steam:632470`), and copy a ready-to-paste `registry.json` snippet.
+2. Import the JSON in the extension **Site Rules** panel and click **Test current page** on a real work page.
+3. Open a 10-line PR to [`touched-page/extension-store`](https://github.com/touched-page/extension-store) so every user gets 1-click install.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://touched-page.github.io/screenshots/mobile-feed-dark.png" />
@@ -94,14 +94,14 @@ pnpm zip
 
 ## Ecosystem
 
-| Repository | Role | Docs |
+| Repository | Role | Docs & Tools |
 | --- | --- | --- |
-| [`touched-page/touched-node`](https://github.com/touched-page/touched-node) | Single-user self-hosted Personal Media Library, blog & open-protocol node (Docker + embedded PGlite / PostgreSQL) | [Self-Hosting](https://touched-page.github.io/guide/self-hosting) |
-| [`touched-page/touched-frontend`](https://github.com/touched-page/touched-frontend) | Zero-DB Vercel personal blog & library template + `<touched-work-card>` Web Component | [Frontend & Embeds](https://touched-page.github.io/guide/frontend) |
-| [`touched-page/extension`](https://github.com/touched-page/extension) | Chrome / Edge Manifest V3 1-click capture extension & 12-site starter rule pack | [Extension Guide](https://touched-page.github.io/guide/extension) |
-| [`touched-page/extension-store`](https://github.com/touched-page/extension-store) | Community declarative site-rules registry (`registry.json` + automated security validator) | [Submit Rule PR](https://touched-page.github.io/guide/extension#submit-a-site-rule-pr) |
-| [`touched-page/touched-android`](https://github.com/touched-page/touched-android) | Lightweight Android WebView thin-shell with `ACTION_SEND` share capture & zero-CORS native bridge | [Android Shell](https://touched-page.github.io/guide/android) |
-| [`touched-page/touched-page.github.io`](https://github.com/touched-page/touched-page.github.io) | Official website, manifesto, `touched.json v1` open protocol & bilingual developer docs | [Live Docs](https://touched-page.github.io/) |
+| [`touched-page/touched-node`](https://github.com/touched-page/touched-node) | Single-user self-hosted Personal Media Library, blog & open-protocol node (Docker + embedded PGlite / PostgreSQL) | [Self-Hosting](https://touched-page.github.io/guide/self-hosting) · [Architecture](https://touched-page.github.io/guide/architecture) |
+| [`touched-page/touched-frontend`](https://github.com/touched-page/touched-frontend) | Zero-DB Vercel personal blog & library template + `<touched-work-card>` Web Component | [Frontend Guide](https://touched-page.github.io/guide/frontend) |
+| [`touched-page/extension`](https://github.com/touched-page/extension) | Chrome / Edge Manifest V3 1-click capture extension & 12-site starter rule pack | [Extension Guide](https://touched-page.github.io/guide/extension) · [Rule Validator](https://touched-page.github.io/guide/extension#interactive-rule-pack-validator) |
+| [`touched-page/extension-store`](https://github.com/touched-page/extension-store) | Community declarative site-rules registry (`registry.json` + automated ReDoS/schema validator) | [Submit Rule PR](https://touched-page.github.io/guide/extension#submit-a-site-rule-pr) |
+| [`touched-page/touched-android`](https://github.com/touched-page/touched-android) | Lightweight Android WebView thin-shell with `ACTION_SEND` share capture & zero-CORS bridge | [Android Shell](https://touched-page.github.io/guide/android) · [Preview APK](https://github.com/touched-page/touched-android/releases/download/v0.1.0-preview.1/touched-android-v0.1.0-preview.1.apk) |
+| [`touched-page/touched-page.github.io`](https://github.com/touched-page/touched-page.github.io) | Official site, manifesto, Open-Core architecture, `touched.json v1` playground & rule validator | [Live Docs](https://touched-page.github.io/) · [Playground](https://touched-page.github.io/guide/protocol#interactive-protocol-playground) |
 
 ## Contributing & License
 
