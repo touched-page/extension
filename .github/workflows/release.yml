@@ -1,0 +1,48 @@
+name: Release Extension ZIP
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Verify, build & package
+        run: |
+          pnpm typecheck
+          pnpm build
+          pnpm zip
+          pnpm test
+          ZIP_FILE="$(find .output -maxdepth 1 -name '*-chrome.zip' | head -n 1)"
+          cp "$ZIP_FILE" touched-extension.zip
+      - name: Upload ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: touched-extension-zip
+          path: touched-extension.zip
+          if-no-files-found: error
+      - name: Publish GitHub Release on tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" touched-extension.zip \
+            --title "touched.page Extension ${GITHUB_REF_NAME}" \
+            --notes "Chrome / Edge MV3 extension bundle built from ${GITHUB_SHA}."

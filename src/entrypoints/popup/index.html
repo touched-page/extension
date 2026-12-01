@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>touched.page</title>
+  <style>
+    :root {
+      color-scheme: dark light;
+      --tp-shell-max-h: 580px;
+      --tp-doc-bg: #0B1120;
+      --tp-doc-ink: #F1F5F9;
+    }
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+        --tp-doc-bg: #F4F6FA;
+        --tp-doc-ink: #0F172A;
+      }
+    }
+    html[data-theme="light"] {
+      --tp-doc-bg: #F4F6FA;
+      --tp-doc-ink: #0F172A;
+      color-scheme: light;
+    }
+    html[data-theme="dark"] {
+      --tp-doc-bg: #0B1120;
+      --tp-doc-ink: #F1F5F9;
+      color-scheme: dark;
+    }
+    html, body {
+      margin: 0;
+      width: 400px;
+      min-width: 360px;
+      max-width: 100vw;
+      max-height: var(--tp-shell-max-h);
+      overflow: hidden;
+      background: var(--tp-doc-bg);
+      color: var(--tp-doc-ink);
+      scrollbar-width: none;
+    }
+    html::-webkit-scrollbar, body::-webkit-scrollbar {
+      width: 0;
+      height: 0;
+      display: none;
+    }
+    #app {
+      width: 100%;
+      max-height: var(--tp-shell-max-h);
+      display: flex;
+      flex-direction: column;
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

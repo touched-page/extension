@@ -1,0 +1,35 @@
+{
+  "name": "@touched/extension",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Browser extension (MV3) & official 12-site declarative capture rules for touched.page",
+  "type": "module",
+  "packageManager": "pnpm@10.6.5",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./site-rules": "./src/site-rules/index.ts"
+  },
+  "scripts": {
+    "dev": "wxt",
+    "typecheck": "tsc --noEmit",
+    "build": "wxt build",
+    "zip": "wxt zip",
+    "test": "vitest run",
+    "build:firefox": "wxt build -b firefox"
+  },
+  "dependencies": {
+    "linkedom": "^0.18.9",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "typescript": "^5.8.2",
+    "wxt": "^0.20.0",
+    "happy-dom": "^17.4.0",
+    "vitest": "^3.0.8"
+  }
+}

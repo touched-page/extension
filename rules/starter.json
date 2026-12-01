@@ -1,0 +1,1580 @@
+{
+  "protocol": "touched.page/site-rules/v1",
+  "id": "touched-community-starter",
+  "name": "Touched Community Starter",
+  "description": "Curated capture rules for Letterboxd, MyAnimeList, Goodreads, HowLongToBeat, TapTap, IGDB, Qidian, TMDB, Bilibili Bangumi, WeRead, RateYourMusic, and MusicBrainz.",
+  "version": "1.1.0",
+  "author": "touched.page",
+  "rules": [
+    {
+      "id": "letterboxd-film",
+      "name": "Letterboxd Film",
+      "namespace": "letterboxd",
+      "hosts": [
+        "letterboxd.com",
+        "www.letterboxd.com"
+      ],
+      "pathPattern": "^/film/([a-z0-9-]+)(?:/|$)",
+      "category": "video",
+      "subtype": "movie",
+      "canonicalUrlTemplate": "https://letterboxd.com/film/{id}/",
+      "externalId": {
+        "from": "path"
+      },
+      "extract": {
+        "title": [
+          {
+            "selector": "h1.headline-1 .name"
+          },
+          {
+            "selector": "h1.headline-1"
+          },
+          {
+            "selector": "#film-page-wrapper h1"
+          },
+          {
+            "selector": "meta[property=\"og:title\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "name"
+          },
+          {
+            "selector": "h1"
+          },
+          {
+            "selector": "title"
+          }
+        ],
+        "originalTitle": [
+          {
+            "selector": ".original-title"
+          },
+          {
+            "jsonLdPath": "alternateName"
+          }
+        ],
+        "localizedTitles": [
+          {
+            "selector": ".original-title"
+          },
+          {
+            "jsonLdPath": "alternateName"
+          }
+        ],
+        "cover": [
+          {
+            "selector": ".film-poster img.image",
+            "attr": "src"
+          },
+          {
+            "selector": "img[itemprop=\"image\"]",
+            "attr": "src"
+          },
+          {
+            "selector": "meta[property=\"og:image\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "image.url"
+          },
+          {
+            "jsonLdPath": "image.contentUrl"
+          },
+          {
+            "jsonLdPath": "image"
+          }
+        ],
+        "creator": [
+          {
+            "selector": ".credits a[href*=\"/director/\"]"
+          },
+          {
+            "selector": "a.contributor[href*=\"/director/\"]"
+          },
+          {
+            "jsonLdPath": "director.name"
+          },
+          {
+            "jsonLdPath": "director"
+          }
+        ],
+        "releaseYear": [
+          {
+            "selector": ".releaseyear a"
+          },
+          {
+            "selector": ".releaseyear"
+          },
+          {
+            "selector": "meta[property=\"og:release_date\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "datePublished"
+          },
+          {
+            "jsonLdPath": "releaseDate"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mal-anime",
+      "name": "MyAnimeList Anime",
+      "namespace": "mal",
+      "hosts": [
+        "myanimelist.net",
+        "www.myanimelist.net"
+      ],
+      "pathPattern": "^/anime/([0-9]+)(?:/|$)",
+      "category": "video",
+      "subtype": "anime",
+      "canonicalUrlTemplate": "https://myanimelist.net/{id}",
+      "externalId": {
+        "from": "path",
+        "pattern": "^/(anime/[0-9]+)(?:/|$)",
+        "group": 1
+      },
+      "extract": {
+        "title": [
+          {
+            "selector": "h1.title-name strong"
+          },
+          {
+            "selector": "h1.title-name"
+          },
+          {
+            "selector": "h1[itemprop=\"name\"]"
+          },
+          {
+            "selector": "meta[property=\"og:title\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "name"
+          },
+          {
+            "selector": "h1"
+          },
+          {
+            "selector": "title"
+          }
+        ],
+        "originalTitle": [
+          {
+            "selector": "h1.title-name [lang=\"ja\"]"
+          },
+          {
+            "selector": ".spaceit_pad",
+            "regex": "^Japanese:\\s*(.+)"
+          },
+          {
+            "jsonLdPath": "alternateName"
+          }
+        ],
+        "localizedTitles": [
+          {
+            "selector": ".title-english"
+          },
+          {
+            "selector": ".spaceit_pad",
+            "regex": "^English:\\s*(.+)"
+          },
+          {
+            "selector": ".spaceit_pad",
+            "regex": "^Japanese:\\s*(.+)"
+          },
+          {
+            "jsonLdPath": "alternateName"
+          }
+        ],
+        "cover": [
+          {
+            "selector": "img[itemprop=\"image\"]",
+            "attr": "data-src"
+          },
+          {
+            "selector": "img[itemprop=\"image\"]",
+            "attr": "src"
+          },
+          {
+            "selector": "meta[property=\"og:image\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "image.url"
+          },
+          {
+            "jsonLdPath": "image.contentUrl"
+          },
+          {
+            "jsonLdPath": "image"
+          }
+        ],
+        "creator": [
+          {
+            "selector": ".spaceit_pad a[href*=\"/anime/producer/\"]"
+          },
+          {
+            "jsonLdPath": "creator.name"
+          },
+          {
+            "jsonLdPath": "productionCompany.name"
+          }
+        ],
+        "releaseYear": [
+          {
+            "selector": "a[href^=\"/anime/season/\"]"
+          },
+          {
+            "selector": "meta[itemprop=\"datePublished\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "startDate"
+          },
+          {
+            "jsonLdPath": "datePublished"
+          },
+          {
+            "jsonLdPath": "releaseDate"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mal-manga",
+      "name": "MyAnimeList Manga",
+      "namespace": "mal",
+      "hosts": [
+        "myanimelist.net",
+        "www.myanimelist.net"
+      ],
+      "pathPattern": "^/manga/([0-9]+)(?:/|$)",
+      "category": "book",
+      "subtype": "comic",
+      "canonicalUrlTemplate": "https://myanimelist.net/{id}",
+      "externalId": {
+        "from": "path",
+        "pattern": "^/(manga/[0-9]+)(?:/|$)",
+        "group": 1
+      },
+      "extract": {
+        "title": [
+          {
+            "selector": "h1.title-name strong"
+          },
+          {
+            "selector": "h1.title-name"
+          },
+          {
+            "selector": "h1[itemprop=\"name\"]"
+          },
+          {
+            "selector": "meta[property=\"og:title\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "name"
+          },
+          {
+            "selector": "h1"
+          },
+          {
+            "selector": "title"
+          }
+        ],
+        "originalTitle": [
+          {
+            "selector": "h1.title-name [lang=\"ja\"]"
+          },
+          {
+            "selector": ".spaceit_pad",
+            "regex": "^Japanese:\\s*(.+)"
+          },
+          {
+            "jsonLdPath": "alternateName"
+          }
+        ],
+        "localizedTitles": [
+          {
+            "selector": ".title-english"
+          },
+          {
+            "selector": ".spaceit_pad",
+            "regex": "^English:\\s*(.+)"
+          },
+          {
+            "selector": ".spaceit_pad",
+            "regex": "^Japanese:\\s*(.+)"
+          },
+          {
+            "jsonLdPath": "alternateName"
+          }
+        ],
+        "cover": [
+          {
+            "selector": "img[itemprop=\"image\"]",
+            "attr": "data-src"
+          },
+          {
+            "selector": "img[itemprop=\"image\"]",
+            "attr": "src"
+          },
+          {
+            "selector": "meta[property=\"og:image\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "image.url"
+          },
+          {
+            "jsonLdPath": "image.contentUrl"
+          },
+          {
+            "jsonLdPath": "image"
+          }
+        ],
+        "creator": [
+          {
+            "selector": ".spaceit_pad a[href^=\"/people/\"]"
+          },
+          {
+            "jsonLdPath": "author.name"
+          },
+          {
+            "jsonLdPath": "creator.name"
+          }
+        ],
+        "releaseYear": [
+          {
+            "selector": "meta[itemprop=\"datePublished\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "startDate"
+          },
+          {
+            "selector": ".spaceit_pad",
+            "regex": "^Published:\\s*([^\\n]+)"
+          },
+          {
+            "jsonLdPath": "datePublished"
+          },
+          {
+            "jsonLdPath": "releaseDate"
+          }
+        ]
+      }
+    },
+    {
+      "id": "goodreads-book",
+      "name": "Goodreads Book",
+      "namespace": "goodreads",
+      "hosts": [
+        "goodreads.com",
+        "www.goodreads.com"
+      ],
+      "pathPattern": "^/book/show/([0-9]+)(?:[.\\-/]|$)",
+      "category": "book",
+      "subtype": "novel",
+      "canonicalUrlTemplate": "https://www.goodreads.com/book/show/{id}",
+      "externalId": {
+        "from": "path"
+      },
+      "extract": {
+        "title": [
+          {
+            "selector": "h1[data-testid=\"bookTitle\"]"
+          },
+          {
+            "selector": "#bookTitle"
+          },
+          {
+            "selector": "meta[property=\"og:title\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "name"
+          },
+          {
+            "selector": "h1"
+          },
+          {
+            "selector": "title"
+          }
+        ],
+        "originalTitle": [
+          {
+            "selector": "[data-testid=\"originalTitle\"]"
+          },
+          {
+            "jsonLdPath": "alternateName"
+          }
+        ],
+        "localizedTitles": [
+          {
+            "selector": "[data-testid=\"originalTitle\"]"
+          },
+          {
+            "jsonLdPath": "alternateName"
+          }
+        ],
+        "cover": [
+          {
+            "selector": ".BookCover img.ResponsiveImage",
+            "attr": "src"
+          },
+          {
+            "selector": "#coverImage",
+            "attr": "src"
+          },
+          {
+            "selector": "meta[property=\"og:image\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "image.url"
+          },
+          {
+            "jsonLdPath": "image.contentUrl"
+          },
+          {
+            "jsonLdPath": "image"
+          }
+        ],
+        "creator": [
+          {
+            "selector": ".ContributorLink__name"
+          },
+          {
+            "selector": ".authorName"
+          },
+          {
+            "selector": "meta[property=\"book:author\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "author.name"
+          },
+          {
+            "jsonLdPath": "author"
+          }
+        ],
+        "releaseYear": [
+          {
+            "selector": "[data-testid=\"publicationInfo\"]"
+          },
+          {
+            "selector": "#details .row:last-child"
+          },
+          {
+            "selector": "meta[property=\"book:release_date\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "datePublished"
+          },
+          {
+            "jsonLdPath": "releaseDate"
+          }
+        ]
+      }
+    },
+    {
+      "id": "howlongtobeat-game",
+      "name": "HowLongToBeat Game",
+      "namespace": "howlongtobeat",
+      "hosts": [
+        "howlongtobeat.com",
+        "www.howlongtobeat.com"
+      ],
+      "pathPattern": "^/game/([0-9]+)(?:/|$)",
+      "category": "game",
+      "canonicalUrlTemplate": "https://howlongtobeat.com/game/{id}",
+      "externalId": {
+        "from": "path"
+      },
+      "extract": {
+        "title": [
+          {
+            "selector": "[class*=\"GameHeader_profile_header__\"]"
+          },
+          {
+            "selector": ".profile_header"
+          },
+          {
+            "selector": "meta[property=\"og:title\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "name"
+          },
+          {
+            "selector": "h1"
+          },
+          {
+            "selector": "title"
+          }
+        ],
+        "localizedTitles": [
+          {
+            "jsonLdPath": "alternateName"
+          }
+        ],
+        "cover": [
+          {
+            "selector": "[class*=\"GameHeader_profile_image__\"] img",
+            "attr": "src"
+          },
+          {
+            "selector": ".game_image img",
+            "attr": "src"
+          },
+          {
+            "selector": "meta[property=\"og:image\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "image.url"
+          },
+          {
+            "jsonLdPath": "image.contentUrl"
+          },
+          {
+            "jsonLdPath": "image"
+          }
+        ],
+        "creator": [
+          {
+            "selector": "[class*=\"GameSummary_profile_info__\"], .profile_info",
+            "regex": "^Developers?:\\s*(.+)"
+          },
+          {
+            "jsonLdPath": "creator.name"
+          },
+          {
+            "jsonLdPath": "author.name"
+          }
+        ],
+        "releaseYear": [
+          {
+            "selector": "[class*=\"GameSummary_profile_info__\"], .profile_info",
+            "regex": "^(?:NA|EU|JP|Release Date):\\s*(.+)"
+          },
+          {
+            "jsonLdPath": "datePublished"
+          },
+          {
+            "jsonLdPath": "releaseDate"
+          }
+        ]
+      }
+    },
+    {
+      "id": "taptap-app",
+      "name": "TapTap App",
+      "namespace": "taptap",
+      "hosts": [
+        "taptap.cn",
+        "www.taptap.cn",
+        "taptap.io",
+        "www.taptap.io"
+      ],
+      "pathPattern": "^/app/([0-9]+)(?:/|$)",
+      "category": "game",
+      "canonicalUrlTemplate": "https://{host}/app/{id}",
+      "externalId": {
+        "from": "path"
+      },
+      "extract": {
+        "title": [
+          {
+            "selector": ".app-info__title"
+          },
+          {
+            "selector": ".app-name"
+          },
+          {
+            "selector": "h1[itemprop=\"name\"]"
+          },
+          {
+            "selector": "meta[property=\"og:title\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "name"
+          },
+          {
+            "selector": "h1"
+          },
+          {
+            "selector": "title"
+          }
+        ],
+        "localizedTitles": [
+          {
+            "selector": ".app-info__alias"
+          },
+          {
+            "jsonLdPath": "alternateName"
+          }
+        ],
+        "cover": [
+          {
+            "selector": ".app-info__icon img",
+            "attr": "src"
+          },
+          {
+            "selector": ".app-icon img",
+            "attr": "src"
+          },
+          {
+            "selector": "meta[property=\"og:image\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "image.url"
+          },
+          {
+            "jsonLdPath": "image.contentUrl"
+          },
+          {
+            "jsonLdPath": "image"
+          }
+        ],
+        "creator": [
+          {
+            "selector": ".app-info__developer a"
+          },
+          {
+            "selector": "a[href*=\"/developer/\"]"
+          },
+          {
+            "jsonLdPath": "author.name"
+          },
+          {
+            "jsonLdPath": "creator.name"
+          }
+        ],
+        "releaseYear": [
+          {
+            "selector": "time[itemprop=\"datePublished\"]",
+            "attr": "datetime"
+          },
+          {
+            "selector": ".app-info__release-date"
+          },
+          {
+            "jsonLdPath": "datePublished"
+          },
+          {
+            "jsonLdPath": "releaseDate"
+          }
+        ]
+      }
+    },
+    {
+      "id": "igdb-game",
+      "name": "IGDB Game",
+      "namespace": "igdb",
+      "hosts": [
+        "igdb.com",
+        "www.igdb.com"
+      ],
+      "pathPattern": "^/games/([a-z0-9-]+)(?:/|$)",
+      "category": "game",
+      "canonicalUrlTemplate": "https://www.igdb.com/games/{id}",
+      "externalId": {
+        "from": "path"
+      },
+      "extract": {
+        "title": [
+          {
+            "selector": "h1[itemprop=\"name\"]"
+          },
+          {
+            "selector": ".gamepage-header h1"
+          },
+          {
+            "selector": ".game-title"
+          },
+          {
+            "selector": "meta[property=\"og:title\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "name"
+          },
+          {
+            "selector": "h1"
+          },
+          {
+            "selector": "title"
+          }
+        ],
+        "originalTitle": [
+          {
+            "selector": ".original-title"
+          },
+          {
+            "jsonLdPath": "alternateName"
+          }
+        ],
+        "localizedTitles": [
+          {
+            "selector": ".alternative-names li"
+          },
+          {
+            "jsonLdPath": "alternateName"
+          }
+        ],
+        "cover": [
+          {
+            "selector": "img[itemprop=\"image\"]",
+            "attr": "src"
+          },
+          {
+            "selector": ".game-cover img",
+            "attr": "src"
+          },
+          {
+            "selector": "meta[property=\"og:image\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "image.url"
+          },
+          {
+            "jsonLdPath": "image.contentUrl"
+          },
+          {
+            "jsonLdPath": "image"
+          }
+        ],
+        "creator": [
+          {
+            "selector": "a[itemprop=\"author\"]"
+          },
+          {
+            "selector": ".game-developers a"
+          },
+          {
+            "jsonLdPath": "creator.name"
+          },
+          {
+            "jsonLdPath": "author.name"
+          },
+          {
+            "jsonLdPath": "publisher.name"
+          }
+        ],
+        "releaseYear": [
+          {
+            "selector": "time[itemprop=\"datePublished\"]",
+            "attr": "datetime"
+          },
+          {
+            "selector": ".game-release-date"
+          },
+          {
+            "jsonLdPath": "datePublished"
+          },
+          {
+            "jsonLdPath": "releaseDate"
+          }
+        ]
+      }
+    },
+    {
+      "id": "qidian-book",
+      "name": "Qidian Web Novel",
+      "namespace": "qidian",
+      "hosts": [
+        "book.qidian.com"
+      ],
+      "pathPattern": "^/info/([0-9]+)(?:/|$)",
+      "category": "book",
+      "subtype": "web_novel",
+      "canonicalUrlTemplate": "https://book.qidian.com/info/{id}/",
+      "externalId": {
+        "from": "path"
+      },
+      "extract": {
+        "title": [
+          {
+            "selector": "#bookName"
+          },
+          {
+            "selector": ".book-info h1 em"
+          },
+          {
+            "selector": ".book-info h1"
+          },
+          {
+            "selector": "meta[property=\"og:novel:book_name\"]",
+            "attr": "content"
+          },
+          {
+            "selector": "meta[property=\"og:title\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "name"
+          },
+          {
+            "selector": "h1"
+          },
+          {
+            "selector": "title"
+          }
+        ],
+        "localizedTitles": [
+          {
+            "jsonLdPath": "alternateName"
+          }
+        ],
+        "cover": [
+          {
+            "selector": "#bookImg img",
+            "attr": "src"
+          },
+          {
+            "selector": ".book-img img",
+            "attr": "src"
+          },
+          {
+            "selector": "meta[property=\"og:novel:image\"]",
+            "attr": "content"
+          },
+          {
+            "selector": "meta[property=\"og:image\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "image.url"
+          },
+          {
+            "jsonLdPath": "image.contentUrl"
+          },
+          {
+            "jsonLdPath": "image"
+          }
+        ],
+        "creator": [
+          {
+            "selector": ".book-info .writer"
+          },
+          {
+            "selector": ".book-info a.writer"
+          },
+          {
+            "selector": ".author-name"
+          },
+          {
+            "selector": "meta[property=\"og:novel:author\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "author.name"
+          },
+          {
+            "jsonLdPath": "author"
+          }
+        ],
+        "releaseYear": [
+          {
+            "selector": "meta[property=\"og:novel:update_time\"]",
+            "attr": "content"
+          },
+          {
+            "selector": ".book-info .update-time"
+          },
+          {
+            "selector": ".detail .time"
+          },
+          {
+            "jsonLdPath": "datePublished"
+          },
+          {
+            "jsonLdPath": "releaseDate"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tmdb-movie",
+      "name": "TMDB Movie",
+      "namespace": "tmdb",
+      "hosts": [
+        "themoviedb.org",
+        "www.themoviedb.org"
+      ],
+      "pathPattern": "^/movie/([0-9]+)(?:[-/]|$)",
+      "category": "video",
+      "subtype": "movie",
+      "canonicalUrlTemplate": "https://www.themoviedb.org/{id}",
+      "externalId": {
+        "from": "path",
+        "pattern": "^/(movie/[0-9]+)(?:[-/]|$)",
+        "group": 1
+      },
+      "extract": {
+        "title": [
+          {
+            "selector": ".header .title h2 a"
+          },
+          {
+            "selector": ".header .title h1 a"
+          },
+          {
+            "selector": "section.header h2 a"
+          },
+          {
+            "selector": "meta[property=\"og:title\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "name"
+          },
+          {
+            "selector": "h1"
+          },
+          {
+            "selector": "title"
+          }
+        ],
+        "originalTitle": [
+          {
+            "selector": ".facts p",
+            "regex": "^(?:Original Title|原名)[\\s:：]*(.+)"
+          },
+          {
+            "jsonLdPath": "alternateName"
+          }
+        ],
+        "localizedTitles": [
+          {
+            "selector": ".facts p",
+            "regex": "^(?:Original Title|原名)[\\s:：]*(.+)"
+          },
+          {
+            "jsonLdPath": "alternateName"
+          }
+        ],
+        "cover": [
+          {
+            "selector": ".poster img.poster",
+            "attr": "src"
+          },
+          {
+            "selector": ".image_content img.poster",
+            "attr": "src"
+          },
+          {
+            "selector": ".poster img",
+            "attr": "src"
+          },
+          {
+            "selector": "meta[property=\"og:image\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "image.url"
+          },
+          {
+            "jsonLdPath": "image.contentUrl"
+          },
+          {
+            "jsonLdPath": "image"
+          }
+        ],
+        "creator": [
+          {
+            "selector": "ol.people li.profile p a"
+          },
+          {
+            "selector": ".people .profile a"
+          },
+          {
+            "jsonLdPath": "director.name"
+          },
+          {
+            "jsonLdPath": "director"
+          }
+        ],
+        "releaseYear": [
+          {
+            "selector": ".header .title .release_date"
+          },
+          {
+            "selector": ".facts .release"
+          },
+          {
+            "selector": "meta[property=\"video:release_date\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "datePublished"
+          },
+          {
+            "jsonLdPath": "releaseDate"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tmdb-tv",
+      "name": "TMDB TV",
+      "namespace": "tmdb",
+      "hosts": [
+        "themoviedb.org",
+        "www.themoviedb.org"
+      ],
+      "pathPattern": "^/tv/([0-9]+)(?:[-/]|$)",
+      "category": "video",
+      "subtype": "tv",
+      "canonicalUrlTemplate": "https://www.themoviedb.org/{id}",
+      "externalId": {
+        "from": "path",
+        "pattern": "^/(tv/[0-9]+)(?:[-/]|$)",
+        "group": 1
+      },
+      "extract": {
+        "title": [
+          {
+            "selector": ".header .title h2 a"
+          },
+          {
+            "selector": ".header .title h1 a"
+          },
+          {
+            "selector": "section.header h2 a"
+          },
+          {
+            "selector": "meta[property=\"og:title\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "name"
+          },
+          {
+            "selector": "h1"
+          },
+          {
+            "selector": "title"
+          }
+        ],
+        "originalTitle": [
+          {
+            "selector": ".facts p",
+            "regex": "^(?:Original Name|Original Title|原名)[\\s:：]*(.+)"
+          },
+          {
+            "jsonLdPath": "alternateName"
+          }
+        ],
+        "localizedTitles": [
+          {
+            "selector": ".facts p",
+            "regex": "^(?:Original Name|Original Title|原名)[\\s:：]*(.+)"
+          },
+          {
+            "jsonLdPath": "alternateName"
+          }
+        ],
+        "cover": [
+          {
+            "selector": ".poster img.poster",
+            "attr": "src"
+          },
+          {
+            "selector": ".image_content img.poster",
+            "attr": "src"
+          },
+          {
+            "selector": ".poster img",
+            "attr": "src"
+          },
+          {
+            "selector": "meta[property=\"og:image\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "image.url"
+          },
+          {
+            "jsonLdPath": "image.contentUrl"
+          },
+          {
+            "jsonLdPath": "image"
+          }
+        ],
+        "creator": [
+          {
+            "selector": "ol.people li.profile p a"
+          },
+          {
+            "selector": ".people .profile a"
+          },
+          {
+            "jsonLdPath": "creator.name"
+          },
+          {
+            "jsonLdPath": "author.name"
+          }
+        ],
+        "releaseYear": [
+          {
+            "selector": ".header .title .release_date"
+          },
+          {
+            "selector": ".facts .release"
+          },
+          {
+            "jsonLdPath": "startDate"
+          },
+          {
+            "jsonLdPath": "datePublished"
+          },
+          {
+            "jsonLdPath": "releaseDate"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bilibili-bangumi",
+      "name": "Bilibili Bangumi",
+      "namespace": "bilibili",
+      "hosts": [
+        "www.bilibili.com",
+        "bilibili.com"
+      ],
+      "pathPattern": "^/bangumi/media/(md[0-9]+)(?:/|$)",
+      "category": "video",
+      "subtype": "anime",
+      "canonicalUrlTemplate": "https://www.bilibili.com/bangumi/media/{id}",
+      "externalId": {
+        "from": "path"
+      },
+      "extract": {
+        "title": [
+          {
+            "selector": ".media-info-title-t"
+          },
+          {
+            "selector": "span.media-info-title-t"
+          },
+          {
+            "selector": ".media-info-wrp h1"
+          },
+          {
+            "selector": "meta[property=\"og:title\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "name"
+          },
+          {
+            "selector": "h1"
+          },
+          {
+            "selector": "title"
+          }
+        ],
+        "originalTitle": [
+          {
+            "selector": ".media-info-subtitle"
+          },
+          {
+            "jsonLdPath": "alternateName"
+          }
+        ],
+        "localizedTitles": [
+          {
+            "selector": ".media-info-subtitle"
+          },
+          {
+            "jsonLdPath": "alternateName"
+          }
+        ],
+        "cover": [
+          {
+            "selector": ".media-preview-wrapper img",
+            "attr": "src"
+          },
+          {
+            "selector": ".media-info-cover img",
+            "attr": "src"
+          },
+          {
+            "selector": "meta[property=\"og:image\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "image.url"
+          },
+          {
+            "jsonLdPath": "image.contentUrl"
+          },
+          {
+            "jsonLdPath": "image"
+          }
+        ],
+        "creator": [
+          {
+            "selector": ".media-info-staff"
+          },
+          {
+            "selector": ".staff-info"
+          },
+          {
+            "jsonLdPath": "creator.name"
+          },
+          {
+            "jsonLdPath": "author.name"
+          }
+        ],
+        "releaseYear": [
+          {
+            "selector": ".media-info-time"
+          },
+          {
+            "selector": ".media-info-datas .media-info-time"
+          },
+          {
+            "jsonLdPath": "datePublished"
+          },
+          {
+            "jsonLdPath": "releaseDate"
+          }
+        ]
+      }
+    },
+    {
+      "id": "weread-book",
+      "name": "WeRead Book",
+      "namespace": "weread",
+      "hosts": [
+        "weread.qq.com"
+      ],
+      "pathPattern": "^/web/bookDetail/([a-zA-Z0-9_-]+)(?:/|$)",
+      "category": "book",
+      "subtype": "book",
+      "canonicalUrlTemplate": "https://weread.qq.com/web/bookDetail/{id}",
+      "externalId": {
+        "from": "path"
+      },
+      "extract": {
+        "title": [
+          {
+            "selector": ".bookInfo_right_header_title_text"
+          },
+          {
+            "selector": ".bookInfo_title"
+          },
+          {
+            "selector": ".wr_bookCover_title"
+          },
+          {
+            "selector": "meta[property=\"og:title\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "name"
+          },
+          {
+            "selector": "h1"
+          },
+          {
+            "selector": "title"
+          }
+        ],
+        "originalTitle": [
+          {
+            "jsonLdPath": "alternateName"
+          }
+        ],
+        "localizedTitles": [
+          {
+            "jsonLdPath": "alternateName"
+          }
+        ],
+        "cover": [
+          {
+            "selector": ".bookInfo_cover img.wr_bookCover_img",
+            "attr": "src"
+          },
+          {
+            "selector": ".wr_bookCover img",
+            "attr": "src"
+          },
+          {
+            "selector": "meta[property=\"og:image\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "image.url"
+          },
+          {
+            "jsonLdPath": "image.contentUrl"
+          },
+          {
+            "jsonLdPath": "image"
+          }
+        ],
+        "creator": [
+          {
+            "selector": ".bookInfo_author"
+          },
+          {
+            "selector": ".bookInfo_author_link"
+          },
+          {
+            "jsonLdPath": "author.name"
+          },
+          {
+            "jsonLdPath": "author"
+          }
+        ],
+        "releaseYear": [
+          {
+            "selector": ".introDialog_content_pub_line"
+          },
+          {
+            "selector": ".bookInfo_intro_pub"
+          },
+          {
+            "selector": "meta[property=\"book:release_date\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "datePublished"
+          },
+          {
+            "jsonLdPath": "releaseDate"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rym-release",
+      "name": "RateYourMusic Release",
+      "namespace": "rym",
+      "hosts": [
+        "rateyourmusic.com",
+        "www.rateyourmusic.com"
+      ],
+      "pathPattern": "^/release/([A-Za-z0-9_-]+/[A-Za-z0-9_./%-]*[A-Za-z0-9_%-])/?$",
+      "category": "music",
+      "subtype": "album",
+      "canonicalUrlTemplate": "https://rateyourmusic.com/release/{id}/",
+      "externalId": {
+        "from": "path"
+      },
+      "extract": {
+        "title": [
+          {
+            "selector": ".album_title"
+          },
+          {
+            "selector": "h1.album_title"
+          },
+          {
+            "selector": ".release_title"
+          },
+          {
+            "selector": "meta[property=\"og:title\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "name"
+          },
+          {
+            "selector": "h1"
+          },
+          {
+            "selector": "title"
+          }
+        ],
+        "originalTitle": [
+          {
+            "jsonLdPath": "alternateName"
+          }
+        ],
+        "localizedTitles": [
+          {
+            "jsonLdPath": "alternateName"
+          }
+        ],
+        "cover": [
+          {
+            "selector": ".coverart_img",
+            "attr": "src"
+          },
+          {
+            "selector": ".album_cover img",
+            "attr": "src"
+          },
+          {
+            "selector": "meta[property=\"og:image\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "image.url"
+          },
+          {
+            "jsonLdPath": "image.contentUrl"
+          },
+          {
+            "jsonLdPath": "image"
+          }
+        ],
+        "creator": [
+          {
+            "selector": ".album_info a.artist"
+          },
+          {
+            "selector": "a.artist[itemprop=\"byArtist\"]"
+          },
+          {
+            "selector": "span[itemprop=\"byArtist\"] a"
+          },
+          {
+            "jsonLdPath": "byArtist.name"
+          },
+          {
+            "jsonLdPath": "byArtist"
+          }
+        ],
+        "releaseYear": [
+          {
+            "selector": ".album_info tr td a[href*=\"/charts/top/album/\"]"
+          },
+          {
+            "selector": "meta[itemprop=\"datePublished\"]",
+            "attr": "content"
+          },
+          {
+            "selector": ".album_info tr",
+            "regex": "^Released\\s*(.+)"
+          },
+          {
+            "jsonLdPath": "datePublished"
+          },
+          {
+            "jsonLdPath": "releaseDate"
+          }
+        ]
+      }
+    },
+    {
+      "id": "musicbrainz-release-group",
+      "name": "MusicBrainz Release Group",
+      "namespace": "musicbrainz",
+      "hosts": [
+        "musicbrainz.org",
+        "www.musicbrainz.org"
+      ],
+      "pathPattern": "^/release-group/([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})(?:/|$)",
+      "category": "music",
+      "subtype": "music",
+      "canonicalUrlTemplate": "https://musicbrainz.org/release-group/{id}",
+      "externalId": {
+        "from": "path"
+      },
+      "extract": {
+        "title": [
+          {
+            "selector": ".rgheader h1 a bdi"
+          },
+          {
+            "selector": ".rgheader h1 bdi"
+          },
+          {
+            "selector": ".rgheader h1"
+          },
+          {
+            "selector": "meta[property=\"og:title\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "name"
+          },
+          {
+            "selector": "h1"
+          },
+          {
+            "selector": "title"
+          }
+        ],
+        "originalTitle": [
+          {
+            "jsonLdPath": "alternateName"
+          }
+        ],
+        "localizedTitles": [
+          {
+            "jsonLdPath": "alternateName"
+          }
+        ],
+        "cover": [
+          {
+            "selector": ".cover-art img",
+            "attr": "src"
+          },
+          {
+            "selector": "#sidebar .cover-art img",
+            "attr": "src"
+          },
+          {
+            "selector": "meta[property=\"og:image\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "image.url"
+          },
+          {
+            "jsonLdPath": "image.contentUrl"
+          },
+          {
+            "jsonLdPath": "image"
+          }
+        ],
+        "creator": [
+          {
+            "selector": ".rgheader .subheader a bdi"
+          },
+          {
+            "selector": ".rgheader p.subheader a"
+          },
+          {
+            "jsonLdPath": "byArtist.name"
+          },
+          {
+            "jsonLdPath": "byArtist"
+          }
+        ],
+        "releaseYear": [
+          {
+            "selector": "#content table.tbl td.release-date"
+          },
+          {
+            "selector": "dd.first-release-date"
+          },
+          {
+            "selector": ".release-events .release-date"
+          },
+          {
+            "jsonLdPath": "datePublished"
+          },
+          {
+            "jsonLdPath": "releaseDate"
+          }
+        ]
+      }
+    }
+  ]
+}
