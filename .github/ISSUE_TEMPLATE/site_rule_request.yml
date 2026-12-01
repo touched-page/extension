@@ -1,0 +1,36 @@
+name: Site Rule Request
+description: Request or propose a declarative site-rules/v1 capture rule for a new media website
+title: "[Site Rule]: "
+labels: ["site-rule"]
+body:
+  - type: input
+    id: site_name
+    attributes:
+      label: Site name
+      placeholder: "e.g., Backloggd, AniList, Bookmeter, Discogs"
+    validations:
+      required: true
+  - type: input
+    id: sample_urls
+    attributes:
+      label: Sample work page URL(s)
+      placeholder: "https://example.com/work/12345"
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Media category
+      options:
+        - game
+        - book
+        - video (film / TV / anime)
+        - music
+        - other
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Selectors, JSON-LD, or ID pattern notes (optional)
+      description: Any helpful CSS selectors, URL ID regex, or multilingual title hints.
