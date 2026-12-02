@@ -153,9 +153,9 @@ describe('stateful prefill, 4-layer curation, keyboard shortcuts, error recovery
     expect(sr.querySelectorAll('.tp-toggles .tp-check')).toHaveLength(2);
     const visBox = sr.querySelector<HTMLInputElement>('.tp-toggles .tp-check input[type="checkbox"]')!;
     expect(visBox.checked).toBe(true);
-    expect(visBox.parentElement?.textContent).toBe('公开可见');
+    expect(visBox.parentElement?.textContent).toBe('公开');
     visBox.click();
-    expect(visBox.parentElement?.textContent).toBe('仅自己可见');
+    expect(visBox.parentElement?.textContent).toBe('私密');
     expect(ui.getQuickMarkInput()).toMatchObject({ visibility: 'private', allowComments: false });
 
     // Change tier to 4, toggle topic-night on, click quick-fill status chip, and save

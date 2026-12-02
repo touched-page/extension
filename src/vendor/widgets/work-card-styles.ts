@@ -1,29 +1,29 @@
 export const WORK_CARD_STYLES = `
   :host {
     all: initial;
-    --tp-bg: #131722;
-    --tp-bg-elevated: #1A2030;
-    --tp-bg-inset: rgba(255, 255, 255, 0.05);
-    --tp-ink: #F3F4F6;
-    --tp-ink-secondary: #CBD5E1;
-    --tp-ink-muted: #94A3B8;
-    --tp-accent: #818CF8;
-    --tp-accent-hover: #A5B4FC;
-    --tp-accent-soft: rgba(99, 102, 241, 0.18);
+    --tp-bg: #17171C;
+    --tp-bg-elevated: #121216;
+    --tp-bg-inset: #1A1A20;
+    --tp-ink: #F4F4F5;
+    --tp-ink-secondary: #A1A1AA;
+    --tp-ink-muted: #787882;
+    --tp-accent: #60A5FA;
+    --tp-accent-hover: #93C5FD;
+    --tp-accent-soft: rgba(96, 165, 250, 0.12);
     --tp-amber: #FBBF24;
     --tp-amber-soft: rgba(245, 158, 11, 0.18);
-    --tp-star-empty: #334155;
-    --tp-border: rgba(255, 255, 255, 0.09);
-    --tp-border-strong: rgba(255, 255, 255, 0.18);
-    --tp-shadow: 0 14px 32px -8px rgba(0, 0, 0, 0.55);
+    --tp-star-empty: #3F3F46;
+    --tp-border: rgba(255, 255, 255, 0.085);
+    --tp-border-strong: rgba(255, 255, 255, 0.14);
+    --tp-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.075), 0 14px 36px rgba(0, 0, 0, 0.48);
     --tp-font-sans: "Inter", "PingFang SC", "PingFang TC", "Hiragino Sans", "Pretendard", "Noto Sans SC", "Noto Sans TC", "Noto Sans JP", "Noto Sans KR", sans-serif;
     --tp-font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
     --tp-font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
-    --tp-tier-5-bg: linear-gradient(135deg, #E11D48, #BE123C);
-    --tp-tier-4-bg: linear-gradient(135deg, #D97706, #B45309);
-    --tp-tier-3-bg: linear-gradient(135deg, #059669, #047857);
-    --tp-tier-2-bg: linear-gradient(135deg, #475569, #334155);
-    --tp-tier-1-bg: linear-gradient(135deg, #9F1239, #881337);
+    --tp-tier-5-bg: linear-gradient(135deg, #E11D48, #BE123C); --tp-tier-5-badge-bg: rgba(239, 68, 68, 0.18); --tp-tier-5-badge-ink: #FCA5A5; --tp-tier-5-badge-border: rgba(248, 113, 113, 0.34);
+    --tp-tier-4-bg: linear-gradient(135deg, #D97706, #B45309); --tp-tier-4-badge-bg: rgba(245, 158, 11, 0.18); --tp-tier-4-badge-ink: #FCD34D; --tp-tier-4-badge-border: rgba(251, 191, 36, 0.32);
+    --tp-tier-3-bg: linear-gradient(135deg, #059669, #047857); --tp-tier-3-badge-bg: rgba(16, 185, 129, 0.16); --tp-tier-3-badge-ink: #6EE7B7; --tp-tier-3-badge-border: rgba(52, 211, 153, 0.30);
+    --tp-tier-2-bg: linear-gradient(135deg, #52525B, #3F3F46); --tp-tier-2-badge-bg: rgba(148, 163, 184, 0.16); --tp-tier-2-badge-ink: #CBD5E1; --tp-tier-2-badge-border: rgba(148, 163, 184, 0.30);
+    --tp-tier-1-bg: linear-gradient(135deg, #9F1239, #881337); --tp-tier-1-badge-bg: rgba(244, 63, 94, 0.16); --tp-tier-1-badge-ink: #FDA4AF; --tp-tier-1-badge-border: rgba(251, 113, 133, 0.30);
 
     display: block !important;
     padding: 0 !important;
@@ -64,6 +64,8 @@ export const WORK_CARD_STYLES = `
     --tp-border: rgba(15, 23, 42, 0.09);
     --tp-border-strong: rgba(15, 23, 42, 0.18);
     --tp-shadow: 0 14px 32px -8px rgba(15, 23, 42, 0.12);
+    --tp-tier-2-bg: linear-gradient(135deg, #475569, #334155);
+    --tp-tier-5-badge-bg: var(--tp-tier-5-bg); --tp-tier-5-badge-ink: #FFFFFF; --tp-tier-5-badge-border: rgba(255, 255, 255, 0.22); --tp-tier-4-badge-bg: var(--tp-tier-4-bg); --tp-tier-4-badge-ink: #FFFFFF; --tp-tier-4-badge-border: rgba(255, 255, 255, 0.22); --tp-tier-3-badge-bg: var(--tp-tier-3-bg); --tp-tier-3-badge-ink: #FFFFFF; --tp-tier-3-badge-border: rgba(255, 255, 255, 0.22); --tp-tier-2-badge-bg: var(--tp-tier-2-bg); --tp-tier-2-badge-ink: #FFFFFF; --tp-tier-2-badge-border: rgba(255, 255, 255, 0.22); --tp-tier-1-badge-bg: var(--tp-tier-1-bg); --tp-tier-1-badge-ink: #FFFFFF; --tp-tier-1-badge-border: rgba(255, 255, 255, 0.22);
     color-scheme: only light;
   }
 
@@ -84,6 +86,8 @@ export const WORK_CARD_STYLES = `
       --tp-border: rgba(15, 23, 42, 0.09);
       --tp-border-strong: rgba(15, 23, 42, 0.18);
       --tp-shadow: 0 14px 32px -8px rgba(15, 23, 42, 0.12);
+      --tp-tier-2-bg: linear-gradient(135deg, #475569, #334155);
+      --tp-tier-5-badge-bg: var(--tp-tier-5-bg); --tp-tier-5-badge-ink: #FFFFFF; --tp-tier-5-badge-border: rgba(255, 255, 255, 0.22); --tp-tier-4-badge-bg: var(--tp-tier-4-bg); --tp-tier-4-badge-ink: #FFFFFF; --tp-tier-4-badge-border: rgba(255, 255, 255, 0.22); --tp-tier-3-badge-bg: var(--tp-tier-3-bg); --tp-tier-3-badge-ink: #FFFFFF; --tp-tier-3-badge-border: rgba(255, 255, 255, 0.22); --tp-tier-2-badge-bg: var(--tp-tier-2-bg); --tp-tier-2-badge-ink: #FFFFFF; --tp-tier-2-badge-border: rgba(255, 255, 255, 0.22); --tp-tier-1-badge-bg: var(--tp-tier-1-bg); --tp-tier-1-badge-ink: #FFFFFF; --tp-tier-1-badge-border: rgba(255, 255, 255, 0.22);
       color-scheme: only light;
     }
   }
@@ -341,11 +345,11 @@ export const WORK_CARD_STYLES = `
     color: var(--tp-amber);
     border: 1px solid rgba(251, 191, 36, 0.32);
   }
-  .rating-score[data-tier="5"] { background: var(--tp-tier-5-bg); color: #FFFFFF; border-color: rgba(255, 255, 255, 0.22); }
-  .rating-score[data-tier="4"] { background: var(--tp-tier-4-bg); color: #FFFFFF; border-color: rgba(255, 255, 255, 0.22); }
-  .rating-score[data-tier="3"] { background: var(--tp-tier-3-bg); color: #FFFFFF; border-color: rgba(255, 255, 255, 0.22); }
-  .rating-score[data-tier="2"] { background: var(--tp-tier-2-bg); color: #FFFFFF; border-color: rgba(255, 255, 255, 0.22); }
-  .rating-score[data-tier="1"] { background: var(--tp-tier-1-bg); color: #FFFFFF; border-color: rgba(255, 255, 255, 0.22); }
+  .rating-score[data-tier="5"] { background: var(--tp-tier-5-badge-bg); color: var(--tp-tier-5-badge-ink); border-color: var(--tp-tier-5-badge-border); }
+  .rating-score[data-tier="4"] { background: var(--tp-tier-4-badge-bg); color: var(--tp-tier-4-badge-ink); border-color: var(--tp-tier-4-badge-border); }
+  .rating-score[data-tier="3"] { background: var(--tp-tier-3-badge-bg); color: var(--tp-tier-3-badge-ink); border-color: var(--tp-tier-3-badge-border); }
+  .rating-score[data-tier="2"] { background: var(--tp-tier-2-badge-bg); color: var(--tp-tier-2-badge-ink); border-color: var(--tp-tier-2-badge-border); }
+  .rating-score[data-tier="1"] { background: var(--tp-tier-1-badge-bg); color: var(--tp-tier-1-badge-ink); border-color: var(--tp-tier-1-badge-border); }
 
   .work-title {
     margin: 2px 0 0;

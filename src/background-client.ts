@@ -220,6 +220,9 @@ export function createBackgroundClient(store: SettingsStore, fetcher: typeof fet
             displayName: payload.user.displayName || payload.user.handle,
             ...(payload.user.avatarUrl ? { avatarUrl: payload.user.avatarUrl } : {}),
             canPublishPublicly: Boolean(payload.user.canPublishPublicly),
+            ...(payload.user.defaultWorkVisibility === 'public' || payload.user.defaultWorkVisibility === 'private'
+              ? { defaultWorkVisibility: payload.user.defaultWorkVisibility }
+              : {}),
           },
         };
       } catch (error) {

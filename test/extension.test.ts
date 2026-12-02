@@ -373,7 +373,7 @@ describe('popup, onboarding and side drawer', () => {
     shadow.querySelector<HTMLInputElement>('input[name=partProgressText]')!.value = '第二周目';
     shadow.querySelector<HTMLButtonElement>('[aria-label="夯"]')!.click();
     shadow.querySelector<HTMLButtonElement>('.primary')!.click();
-    expect(submit).toHaveBeenCalledWith(expect.objectContaining({ status: '第二周目', rating: 5, note: '<一场温柔的相遇>', partProgressText: '第二周目', visibility: 'private' }));
+    expect(submit).toHaveBeenCalledWith(expect.objectContaining({ status: '第二周目', rating: 5, note: '<一场温柔的相遇>', partProgressText: '第二周目', visibility: 'public' }));
     shadow.querySelector<HTMLButtonElement>('.copy')!.click();
     expect(copyText).toHaveBeenCalledWith(expect.stringContaining('<touched-work-card'));
     const snippet = copyText.mock.calls[0] as unknown as [string];

@@ -93,6 +93,7 @@ export interface ConnectionUser {
   displayName: string;
   avatarUrl?: string;
   canPublishPublicly: boolean;
+  defaultWorkVisibility?: 'public' | 'private';
 }
 
 export type ConnectionErrorCode =

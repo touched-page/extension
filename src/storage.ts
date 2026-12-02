@@ -11,6 +11,7 @@ export interface ExtensionSettings {
   customSiteRules: SiteRule[];
   preferredLanguages: string[];
   defaultVisibility: 'public' | 'private';
+  defaultVisibilityOverridden?: boolean;
   defaultAllowComments: boolean;
   theme: ThemePreference;
 }
@@ -28,7 +29,7 @@ export const defaultSettings: ExtensionSettings = {
   apiKey: '',
   customSiteRules: [],
   preferredLanguages: ['zh'],
-  defaultVisibility: 'private',
+  defaultVisibility: 'public',
   defaultAllowComments: true,
   theme: 'system',
 };
@@ -75,6 +76,7 @@ export function createSettingsStore(adapter?: StorageAdapter) {
       const settings: ExtensionSettings = {
         ...current,
         ...patch,
+        ...(patch.defaultVisibility !== undefined ? { defaultVisibilityOverridden: true } : {}),
         serverUrl: (patch.serverUrl ?? current.serverUrl).trim(),
         apiKey: patch.apiKey !== undefined ? patch.apiKey.trim() : current.apiKey,
       };

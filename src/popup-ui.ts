@@ -61,14 +61,18 @@ export function renderPopup(root: HTMLElement, options: PopupOptions) {
   drawer.setAttribute('aria-label', '同好评价与随笔');
   const privHint = Object.assign(createEl(doc, 'p', 'tp-priv-hint', '当前账号暂仅支持私密保存'), { hidden: true });
   const publicBox = Object.assign(createEl(doc, 'input'), { type: 'checkbox' });
-  const visibilityText = createEl(doc, 'span', undefined, '仅自己可见');
-  const syncVisibilityLabel = () => { visibilityText.textContent = publicBox.checked ? '公开可见' : '仅自己可见'; };
+  const visibilityText = createEl(doc, 'span', undefined, '私密');
+  const syncVisibilityLabel = () => { visibilityText.textContent = publicBox.checked ? '公开' : '私密'; };
 
+  let userTouchedVisibility = false;
   function syncPublishCapability(applyDefault: boolean) {
     const privateOnly = Boolean(activeConnection?.ok && activeConnection.user && !activeConnection.user.canPublishPublicly);
     privHint.hidden = !privateOnly;
+    const accountDefault = activeConnection?.ok ? activeConnection.user?.defaultWorkVisibility : undefined;
+    const resolvedDefault =
+      !activeSettings.defaultVisibilityOverridden && accountDefault ? accountDefault : activeSettings.defaultVisibility;
     if (privateOnly) publicBox.checked = false;
-    else if (applyDefault) publicBox.checked = activeSettings.defaultVisibility === 'public';
+    else if (applyDefault) publicBox.checked = resolvedDefault === 'public';
     syncVisibilityLabel();
   }
 
@@ -203,7 +207,7 @@ export function renderPopup(root: HTMLElement, options: PopupOptions) {
   };
   const reconsume = Object.assign(createEl(doc, 'input'), { type: 'checkbox' });
   if (activeMatch) { publicBox.checked = activeMatch.work.visibility === 'public'; syncPublishCapability(false); } else syncPublishCapability(true);
-  publicBox.addEventListener('change', () => { syncVisibilityLabel(); checkDirty(); });
+  publicBox.addEventListener('change', () => { userTouchedVisibility = true; syncVisibilityLabel(); checkDirty(); });
   reconsume.addEventListener('change', () => checkDirty());
   const toggles = createEl(doc, 'div', 'tp-toggles', undefined,
     createEl(doc, 'label', 'tp-check', undefined, publicBox, visibilityText),
@@ -399,7 +403,9 @@ export function renderPopup(root: HTMLElement, options: PopupOptions) {
     onStateChange: state => {
       activeSettings = state.settings; activeConnection = state.connection;
       if (state.connection.space) activeSpace = state.connection.space;
-      syncPublishCapability(false);
+      const shouldApplyAccountDefault = !isSavedInLibrary && !userTouchedVisibility;
+      syncPublishCapability(shouldApplyAccountDefault);
+      if (shouldApplyAccountDefault) markClean();
       const matched = matchExistingWork(activeSpace, work, activeCommunity?.work?.id);
       if (matched) applyMatch(matched, false);
       topicsCtrl.render(); tagsCtrl.render(); syncHeroAndLinks();
