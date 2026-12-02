@@ -11,9 +11,9 @@
 </div>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://touched-page.github.io/screenshots/zh/discover-dark.png" />
-  <source media="(prefers-color-scheme: light)" srcset="https://touched-page.github.io/screenshots/zh/discover-light.png" />
-  <img alt="touched.page 跨媒介发现流界面" src="https://touched-page.github.io/screenshots/zh/discover-light.png" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://touched-page.github.io/screenshots/zh/work-detail-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="https://touched-page.github.io/screenshots/zh/work-detail-light.png" />
+  <img alt="touched.page 作品详情页展示扩展收录后的官方 Steam / VN / Bangumi 来源圆标" src="https://touched-page.github.io/screenshots/zh/work-detail-light.png" />
 </picture>
 
 ---
@@ -22,7 +22,8 @@
 
 跨媒介个人媒体库能否长期用下去，取决于随手记一部作品是否只需三秒钟——就在你正在看的作品页上。本 MV3 扩展在浏览器本地提取 `namespace:externalId` 来源键、多语言标题、封面与 NSFW 信号，支持多平台来源合并，可自由连接主站或你的自建 `touched-node`。
 
-- **不执行远程 JavaScript**：社区规则包只包含纯 JSON（CSS 选择器、JSON-LD 路径、受限正则与可选声明式圆形徽标 `badge: { label, bg, fg, icon? }`，严禁原始 SVG/HTML/URL）。
+- **对齐 `defaultVisibility: public`（弹窗内可随时切私密）**：新收录作品自动遵循你在 `/settings` 的默认入库可见性（默认匿名马甲下为 `public`，弹窗内一键切换为私密并在库内显示纯净单色锁头图标）。
+- **不执行远程 JavaScript 与官方圆标单一真源**：社区规则包只包含纯 JSON（CSS 选择器、JSON-LD 路径、受限正则与声明式圆形徽标 `badge: { label, bg, fg, icon? }`，由 Simple Icons 官方矢量标与 `VN` / `ES` / `DL` 饱满几何字标统一驱动，严禁原始 SVG/HTML/URL）。
 - **多平台来源关联与认证域名门控**：在同一弹窗内将 Steam、豆瓣、Bangumi、VNDB 等条目合并到同一部作品；个人库可私密保存任意 `https://` 链接，公开页面仅输出已认证来源徽标。
 - **内置规则商店与在线校验器**：一键订阅 [`touched-page/extension-store`](https://github.com/touched-page/extension-store) 规则包，或先在 **[在线规则包校验与 URL 测试器](https://touched-page.github.io/zh/guide/extension#%E5%9C%A8%E7%BA%BF%E8%A7%84%E5%88%99%E5%8C%85%E6%A0%A1%E9%AA%8C%E4%B8%8E-url-%E6%B5%8B%E8%AF%95%E5%99%A8)** 里调试正则与实时预览圆形徽标。
 
@@ -77,9 +78,9 @@ https://raw.githubusercontent.com/touched-page/extension/main/rules/starter.json
 3. 向 [`touched-page/extension-store`](https://github.com/touched-page/extension-store) 提交 10 行 PR，让全网用户一键安装。
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://touched-page.github.io/screenshots/zh/mobile-feed-dark.png" />
-  <source media="(prefers-color-scheme: light)" srcset="https://touched-page.github.io/screenshots/zh/mobile-feed-light.png" />
-  <img alt="跨媒介媒体库毛玻璃筛选视图" src="https://touched-page.github.io/screenshots/zh/mobile-feed-light.png" width="340" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://touched-page.github.io/screenshots/zh/mobile-app-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="https://touched-page.github.io/screenshots/zh/mobile-app-light.png" />
+  <img alt="touched.page 移动端媒体库与纯净锁头徽标" src="https://touched-page.github.io/screenshots/zh/mobile-app-light.png" width="340" />
 </picture>
 
 ## 本地开发（Node 24 + pnpm 10）
@@ -96,13 +97,14 @@ pnpm zip
 
 | 仓库 | 定位 | 文档与在线工具 |
 | --- | --- | --- |
-| [`touched-page/touched-node`](https://github.com/touched-page/touched-node) | 单人自建个人媒体库、博客、`/t/:id` 分享主题与 `/mcp` 节点（Docker + 嵌入式 PGlite / PostgreSQL） | [自建部署](https://touched-page.github.io/zh/guide/self-hosting) · [系统架构](https://touched-page.github.io/zh/guide/architecture) |
+| [`touched-page/touched-node`](https://github.com/touched-page/touched-node) | 单人自建个人媒体库、博客、站内目录搜索、`/t/:id` 分享主题与 `/mcp` 节点（Docker + 嵌入式 PGlite / PostgreSQL） | [自建部署](https://touched-page.github.io/zh/guide/self-hosting) · [系统架构](https://touched-page.github.io/zh/guide/architecture) |
 | [`touched-page/touched-frontend`](https://github.com/touched-page/touched-frontend) | 零数据库 Vercel 独立前端模板与 `<touched-work-card>` 独立嵌入卡片 | [前端与卡片](https://touched-page.github.io/zh/guide/frontend) |
-| [`touched-page/extension`](https://github.com/touched-page/extension) | Chrome / Edge（Manifest V3）一键收录扩展与 `v1.2.0` 12 站点声明式规则包（含安全圆形徽标） | [扩展指南](https://touched-page.github.io/zh/guide/extension) · [规则校验器](https://touched-page.github.io/zh/guide/extension#%E5%9C%A8%E7%BA%BF%E8%A7%84%E5%88%99%E5%8C%85%E6%A0%A1%E9%AA%8C%E4%B8%8E-url-%E6%B5%8B%E8%AF%95%E5%99%A8) |
+| [`touched-page/extension`](https://github.com/touched-page/extension) | Chrome / Edge（Manifest V3）一键收录扩展（`defaultVisibility: public`）与 `v1.2.0` 12 站点声明式规则包 | [扩展指南](https://touched-page.github.io/zh/guide/extension) · [规则校验器](https://touched-page.github.io/zh/guide/extension#%E5%9C%A8%E7%BA%BF%E8%A7%84%E5%88%99%E5%8C%85%E6%A0%A1%E9%AA%8C%E4%B8%8E-url-%E6%B5%8B%E8%AF%95%E5%99%A8) |
 | [`touched-page/extension-store`](https://github.com/touched-page/extension-store) | 社区声明式站点规则商店注册表（`registry.json` + 自动 ReDoS/徽标/Schema 校验） | [提交规则 PR](https://touched-page.github.io/zh/guide/extension#%E6%8F%90%E4%BA%A4%E4%BD%A0%E7%9A%84%E7%AB%99%E7%82%B9%E8%A7%84%E5%88%99) |
-| [`touched-page/touched-android`](https://github.com/touched-page/touched-android) | 轻量级 Android WebView 薄壳客户端（系统分享直收 + 端侧零跨域桥接） | [Android 客户端](https://touched-page.github.io/zh/guide/android) · [下载 APK](https://github.com/touched-page/touched-android/releases/download/v0.1.0-preview.1/touched-android-v0.1.0-preview.1.apk) |
-| [`touched-page/mcp`](https://github.com/touched-page/mcp) | 官方 Model Context Protocol (MCP) 服务端（远程 Streamable HTTP `/mcp` + 本地 `stdio` CLI），直连 Claude / Cursor / OpenCode | [MCP 指南](https://touched-page.github.io/zh/guide/mcp) |
+| [`touched-page/touched-android`](https://github.com/touched-page/touched-android) | 轻量级 Android 薄壳客户端（桌面短名 `touched`，支持系统分享直收、端侧零跨域桥接与原生软切页外壳） | [Android 客户端](https://touched-page.github.io/zh/guide/android) · [下载 APK](https://github.com/touched-page/touched-android/releases/download/v0.1.0-preview.1/touched-android-v0.1.0-preview.1.apk) |
+| [`touched-page/mcp`](https://github.com/touched-page/mcp) | 官方 Model Context Protocol (MCP) 服务端（远程 Streamable HTTP `/mcp` + 本地 `stdio` CLI，12 个安全工具） | [MCP 指南](https://touched-page.github.io/zh/guide/mcp) |
 | [`touched-page/touched-page.github.io`](https://github.com/touched-page/touched-page.github.io) | 官方网站、产品理念、系统架构、`touched.json v1` 演练场与规则/徽标校验器 | [中文文档](https://touched-page.github.io/zh/) · [协议演练场](https://touched-page.github.io/zh/guide/protocol#%E5%9C%A8%E7%BA%BF%E5%8D%8F%E8%AE%AE%E6%A0%A1%E9%AA%8C%E4%B8%8E%E9%A2%84%E8%A7%88%E6%BC%94%E7%BB%83%E5%9C%BA) |
+| [`touched-page/.github`](https://github.com/touched-page/.github) | 开源组织主页、全生态 8 仓导航与社区协作约定 | [English](https://github.com/touched-page) · [简体中文](https://github.com/touched-page/.github/blob/main/profile/README.zh-CN.md) |
 
 ## 参与共建与协议
 
