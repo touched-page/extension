@@ -1,14 +1,24 @@
-import { extractFromHtmlAndUrl, type DeclarativeSiteRule, type ExtractedWorkCandidate, type SiteRule } from './site-rules/index.js';
+import {
+  DeclarativeRuleBadgeSchema,
+  extractFromHtmlAndUrl,
+  type DeclarativeRuleBadge,
+  type DeclarativeSiteRule,
+  type ExtractedWorkCandidate,
+  type SiteRule,
+} from './site-rules/index.js';
 
 export interface PageDetectionResult {
   type: 'PAGE_DETECTED';
-  work: Omit<ExtractedWorkCandidate, 'rawMetadata'>;
+  work: Omit<ExtractedWorkCandidate, 'rawMetadata' | 'matchedRuleBadge'> & {
+    matchedRuleBadge?: DeclarativeRuleBadge;
+  };
 }
 export interface PageTestResult {
   detection: PageDetectionResult;
   matchKind: 'builtin' | 'declarative' | 'opengraph';
   matchedRuleId?: string;
   matchedRuleName?: string;
+  matchedRuleBadge?: DeclarativeRuleBadge;
   warnings: string[];
 }
 
@@ -29,9 +39,15 @@ function sanitizeLocalizedTitles(raw?: Record<string, string[]>): Record<string,
   }
   return Object.keys(out).length > 0 ? out : undefined;
 }
+function sanitizeRuleBadge(raw: unknown): DeclarativeRuleBadge | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const parsed = DeclarativeRuleBadgeSchema.safeParse(raw);
+  return parsed.success ? parsed.data : undefined;
+}
 function sanitizeDetection(candidate: ExtractedWorkCandidate): PageDetectionResult {
   const originalTitle = candidate.originalTitle ? clean(candidate.originalTitle).trim().slice(0, 300) || undefined : undefined;
   const localizedTitles = sanitizeLocalizedTitles(candidate.localizedTitles);
+  const matchedRuleBadge = sanitizeRuleBadge(candidate.matchedRuleBadge);
   // Explicit allowlist: no arbitrary metadata/HTML or settings may cross this boundary.
   const work: PageDetectionResult['work'] = {
     namespace: clean(candidate.namespace), externalId: clean(candidate.externalId),
@@ -44,6 +60,7 @@ function sanitizeDetection(candidate: ExtractedWorkCandidate): PageDetectionResu
     partContext: candidate.partContext && clean(candidate.partContext),
     creatorText: candidate.creatorText && clean(candidate.creatorText), releaseYear: candidate.releaseYear,
     ...(typeof candidate.isNsfw === 'boolean' ? { isNsfw: candidate.isNsfw } : {}),
+    ...(matchedRuleBadge ? { matchedRuleBadge } : {}),
     extractionMethod: candidate.extractionMethod,
   };
   return { type: 'PAGE_DETECTED', work };
@@ -62,11 +79,13 @@ export async function testPageDetection(input: DetectionInput): Promise<PageTest
   const declarative = typeof declarativeRuleId === 'string';
   const id = declarative ? declarativeRuleId : ruleId;
   const name = declarative ? declarativeRuleName : ruleName;
+  const detection = sanitizeDetection(candidate);
   return {
-    detection: sanitizeDetection(candidate),
+    detection,
     matchKind: declarative ? 'declarative' : typeof ruleId === 'string' ? 'builtin' : 'opengraph',
     ...(typeof id === 'string' ? { matchedRuleId: clean(id) } : {}),
     ...(typeof name === 'string' ? { matchedRuleName: clean(name) } : {}),
+    ...(detection.work.matchedRuleBadge ? { matchedRuleBadge: detection.work.matchedRuleBadge } : {}),
     warnings: Array.isArray(warnings) ? warnings.filter((warning): warning is string => typeof warning === 'string').map(clean) : [],
   };
 }

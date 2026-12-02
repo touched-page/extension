@@ -45,7 +45,7 @@ flowchart LR
    - **Server URL**: `https://touched.page` or your self-hosted `touched-node` HTTPS origin (no trailing slash).
    - **API Key**: Scoped `tp_live_...` key (`read:self` + `mark:write`) from `/settings`, or your node `OWNER_KEY`.
 
-## Built-In & Official 12-Site Starter Pack (`v1.1.0`)
+## Built-In & Official 12-Site Starter Pack (`v1.2.0`)
 
 Core built-in extractors cover **Steam**, **Douban** (books, movies, games, music), **Bangumi**, **VNDB**, **ErogameScape**, **DLsite**, and **Open Graph** fallback. On top of those, [`rules/starter.json`](./rules/starter.json) adds **14 rules across 12 cross-media sites**:
 

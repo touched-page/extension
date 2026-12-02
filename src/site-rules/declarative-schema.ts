@@ -14,6 +14,41 @@ export function mapDeclarativeCategoryToWorkCategory(cat: DeclarativeCategory): 
   return cat === 'video' ? 'screen' : cat === 'music' ? 'audio' : cat;
 }
 
+export const BADGE_ICON_KEYS = [
+  'steam',
+  'bangumi',
+  'douban',
+  'bilibili',
+  'vndb',
+  'tmdb',
+  'qidian',
+  'weread',
+  'dlsite',
+  'fanza',
+  'spotify',
+  'netease',
+  'game',
+  'film',
+  'book',
+  'music',
+  'globe',
+] as const;
+export type BadgeIconKey = (typeof BADGE_ICON_KEYS)[number];
+export const BADGE_LABEL_RE = /^[A-Za-z0-9.+]{1,3}(?![\s\S])/;
+export const BADGE_HEX_COLOR_RE = /^#[0-9A-Fa-f]{6}(?![\s\S])/;
+
+export const DeclarativeRuleBadgeSchema = z.object({
+  label: z.string().regex(BADGE_LABEL_RE, 'Badge label must be 1-3 ASCII characters (A-Z, a-z, 0-9, ., +)'),
+  bg: z.string().regex(BADGE_HEX_COLOR_RE, 'Badge bg must be a 6-digit hex color'),
+  fg: z.string().regex(BADGE_HEX_COLOR_RE, 'Badge fg must be a 6-digit hex color'),
+  icon: z.enum(BADGE_ICON_KEYS).optional(),
+}).strict();
+export type DeclarativeRuleBadge = z.infer<typeof DeclarativeRuleBadgeSchema>;
+
+export function isValidRuleBadge(badge: unknown): badge is DeclarativeRuleBadge {
+  return DeclarativeRuleBadgeSchema.safeParse(badge).success;
+}
+
 function quantifierAt(pattern: string, start: number): {
   length: number; repeats: boolean; unbounded: boolean; variable: boolean; max: number;
 } | undefined {
@@ -205,6 +240,7 @@ export const DeclarativeSiteRuleSchema = z.object({
   category: DeclarativeCategorySchema,
   subtype: z.string().max(60).optional(),
   canonicalUrlTemplate: z.string().max(500).regex(/^https?:\/\//, 'Canonical URL template must start with HTTP(S)').optional(),
+  badge: DeclarativeRuleBadgeSchema.optional(),
   externalId: ExternalIdConfigSchema,
   extract: z.object({
     title: steps.min(1),

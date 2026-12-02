@@ -21,7 +21,7 @@ export const STARTER_RULE_PACK: RulePack = RulePackSchema.parse({
   id: STARTER_RULE_PACK_ID,
   name: 'Touched Community Starter',
   description: 'Curated capture rules for Letterboxd, MyAnimeList, Goodreads, HowLongToBeat, TapTap, IGDB, Qidian, TMDB, Bilibili Bangumi, WeRead, RateYourMusic, and MusicBrainz.',
-  version: '1.1.0',
+  version: '1.2.0',
   author: 'touched.page',
   rules: [
     {
@@ -33,6 +33,7 @@ export const STARTER_RULE_PACK: RulePack = RulePackSchema.parse({
       category: 'video',
       subtype: 'movie',
       canonicalUrlTemplate: 'https://letterboxd.com/film/{id}/',
+      badge: { label: 'LB', bg: '#14181C', fg: '#00E054', icon: 'film' },
       externalId: { from: 'path' },
       extract: {
         title: titles('h1.headline-1 .name', 'h1.headline-1', '#film-page-wrapper h1'),
@@ -51,6 +52,7 @@ export const STARTER_RULE_PACK: RulePack = RulePackSchema.parse({
       pathPattern: '^/anime/([0-9]+)(?:/|$)',
       category: 'video',
       subtype: 'anime',
+      badge: { label: 'MAL', bg: '#2E51A2', fg: '#FFFFFF', icon: 'film' },
       externalId: { from: 'path', pattern: '^/(anime/[0-9]+)(?:/|$)', group: 1 },
       canonicalUrlTemplate: 'https://myanimelist.net/{id}',
       extract: {
@@ -70,6 +72,7 @@ export const STARTER_RULE_PACK: RulePack = RulePackSchema.parse({
       pathPattern: '^/manga/([0-9]+)(?:/|$)',
       category: 'book',
       subtype: 'comic',
+      badge: { label: 'MAL', bg: '#2E51A2', fg: '#FFFFFF', icon: 'book' },
       externalId: { from: 'path', pattern: '^/(manga/[0-9]+)(?:/|$)', group: 1 },
       canonicalUrlTemplate: 'https://myanimelist.net/{id}',
       extract: {
@@ -89,6 +92,7 @@ export const STARTER_RULE_PACK: RulePack = RulePackSchema.parse({
       pathPattern: '^/book/show/([0-9]+)(?:[.\\-/]|$)',
       category: 'book',
       subtype: 'novel',
+      badge: { label: 'GR', bg: '#553B08', fg: '#F4F1EA', icon: 'book' },
       externalId: { from: 'path' },
       canonicalUrlTemplate: 'https://www.goodreads.com/book/show/{id}',
       extract: {
@@ -107,6 +111,7 @@ export const STARTER_RULE_PACK: RulePack = RulePackSchema.parse({
       hosts: ['howlongtobeat.com', 'www.howlongtobeat.com'],
       pathPattern: '^/game/([0-9]+)(?:/|$)',
       category: 'game',
+      badge: { label: 'HLB', bg: '#1E3A5F', fg: '#FFFFFF', icon: 'game' },
       externalId: { from: 'path' },
       canonicalUrlTemplate: 'https://howlongtobeat.com/game/{id}',
       extract: {
@@ -124,6 +129,7 @@ export const STARTER_RULE_PACK: RulePack = RulePackSchema.parse({
       hosts: ['taptap.cn', 'www.taptap.cn', 'taptap.io', 'www.taptap.io'],
       pathPattern: '^/app/([0-9]+)(?:/|$)',
       category: 'game',
+      badge: { label: 'TT', bg: '#0D7A76', fg: '#FFFFFF', icon: 'game' },
       externalId: { from: 'path' },
       canonicalUrlTemplate: 'https://{host}/app/{id}',
       extract: {
@@ -141,6 +147,7 @@ export const STARTER_RULE_PACK: RulePack = RulePackSchema.parse({
       hosts: ['igdb.com', 'www.igdb.com'],
       pathPattern: '^/games/([a-z0-9-]+)(?:/|$)',
       category: 'game',
+      badge: { label: 'IG', bg: '#6441A5', fg: '#FFFFFF', icon: 'game' },
       externalId: { from: 'path' },
       canonicalUrlTemplate: 'https://www.igdb.com/games/{id}',
       extract: {
@@ -160,6 +167,7 @@ export const STARTER_RULE_PACK: RulePack = RulePackSchema.parse({
       pathPattern: '^/info/([0-9]+)(?:/|$)',
       category: 'book',
       subtype: 'web_novel',
+      badge: { label: 'QD', bg: '#BF2C24', fg: '#FFFFFF', icon: 'qidian' },
       externalId: { from: 'path' },
       canonicalUrlTemplate: 'https://book.qidian.com/info/{id}/',
       extract: {
@@ -178,6 +186,7 @@ export const STARTER_RULE_PACK: RulePack = RulePackSchema.parse({
       pathPattern: '^/movie/([0-9]+)(?:[-/]|$)',
       category: 'video',
       subtype: 'movie',
+      badge: { label: 'TM', bg: '#032541', fg: '#90CEA1', icon: 'tmdb' },
       externalId: { from: 'path', pattern: '^/(movie/[0-9]+)(?:[-/]|$)', group: 1 },
       canonicalUrlTemplate: 'https://www.themoviedb.org/{id}',
       extract: {
@@ -197,6 +206,7 @@ export const STARTER_RULE_PACK: RulePack = RulePackSchema.parse({
       pathPattern: '^/tv/([0-9]+)(?:[-/]|$)',
       category: 'video',
       subtype: 'tv',
+      badge: { label: 'TM', bg: '#032541', fg: '#90CEA1', icon: 'tmdb' },
       externalId: { from: 'path', pattern: '^/(tv/[0-9]+)(?:[-/]|$)', group: 1 },
       canonicalUrlTemplate: 'https://www.themoviedb.org/{id}',
       extract: {
@@ -216,6 +226,7 @@ export const STARTER_RULE_PACK: RulePack = RulePackSchema.parse({
       pathPattern: '^/bangumi/media/(md[0-9]+)(?:/|$)',
       category: 'video',
       subtype: 'anime',
+      badge: { label: 'BL', bg: '#CC3363', fg: '#FFFFFF', icon: 'bilibili' },
       externalId: { from: 'path' },
       canonicalUrlTemplate: 'https://www.bilibili.com/bangumi/media/{id}',
       extract: {
@@ -235,6 +246,7 @@ export const STARTER_RULE_PACK: RulePack = RulePackSchema.parse({
       pathPattern: '^/web/bookDetail/([a-zA-Z0-9_-]+)(?:/|$)',
       category: 'book',
       subtype: 'book',
+      badge: { label: 'WR', bg: '#1B6EF3', fg: '#FFFFFF', icon: 'weread' },
       externalId: { from: 'path' },
       canonicalUrlTemplate: 'https://weread.qq.com/web/bookDetail/{id}',
       extract: {
@@ -254,6 +266,7 @@ export const STARTER_RULE_PACK: RulePack = RulePackSchema.parse({
       pathPattern: '^/release/([A-Za-z0-9_-]+/[A-Za-z0-9_./%-]*[A-Za-z0-9_%-])/?$',
       category: 'music',
       subtype: 'album',
+      badge: { label: 'RYM', bg: '#1D4E89', fg: '#FFFFFF', icon: 'music' },
       externalId: { from: 'path' },
       canonicalUrlTemplate: 'https://rateyourmusic.com/release/{id}/',
       extract: {
@@ -273,6 +286,7 @@ export const STARTER_RULE_PACK: RulePack = RulePackSchema.parse({
       pathPattern: '^/release-group/([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})(?:/|$)',
       category: 'music',
       subtype: 'music',
+      badge: { label: 'MB', bg: '#BA478F', fg: '#FFFFFF', icon: 'music' },
       externalId: { from: 'path' },
       canonicalUrlTemplate: 'https://musicbrainz.org/release-group/{id}',
       extract: {

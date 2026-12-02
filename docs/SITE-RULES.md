@@ -35,6 +35,7 @@
         "category": { "enum": ["game", "book", "video", "music", "other"] },
         "subtype": { "type": "string" },
         "canonicalUrlTemplate": { "type": "string" },
+        "badge": { "$ref": "#/$defs/DeclarativeRuleBadge" },
         "externalId": { "$ref": "#/$defs/ExternalIdConfig" },
         "extract": {
           "type": "object",
@@ -48,6 +49,23 @@
             "releaseYear": { "$ref": "#/$defs/ExtractorSteps" },
             "subtype": { "$ref": "#/$defs/ExtractorSteps" }
           }
+        }
+      }
+    },
+    "DeclarativeRuleBadge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "bg", "fg"],
+      "properties": {
+        "label": { "type": "string", "pattern": "^[A-Za-z0-9.+]{1,3}$" },
+        "bg": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "fg": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "icon": {
+          "enum": [
+            "steam", "bangumi", "douban", "bilibili", "vndb", "tmdb",
+            "qidian", "weread", "dlsite", "fanza", "spotify", "netease",
+            "game", "film", "book", "music", "globe"
+          ]
         }
       }
     },
@@ -100,6 +118,7 @@
 | 正则 | 每个表达式最多 200 字符，拒绝可能导致 ReDoS 的嵌套量词。 |
 | 主机名 | 必须列出具体主机，不能使用 `<all_urls>` 或裸 `*`。 |
 | JSON-LD 路径 | 仅支持安全点路径；禁止 `__proto__`、`prototype`、`constructor` 等原型相关键。 |
+| 徽章 (`badge`) | 仅允许严格 1–3 位 ASCII 简标 (`^[A-Za-z0-9.+]{1,3}$`)、6 位十六进制颜色 (`#RRGGBB`) 与内置白名单图标键；禁止原始 `<svg>`、HTML 与远程图标 URL。 |
 | 提取失败 | 单步未匹配、取值为空或抛错时跳到下一步，不中断检测。 |
 
 ## 4. 示例：Letterboxd 电影
@@ -143,7 +162,7 @@
 
 官方扩展内建「社区规则商店」，默认拉取 **[`touched-page/extension-store`](https://github.com/touched-page/extension-store)** 的索引文件（`https://raw.githubusercontent.com/touched-page/extension-store/main/registry.json`），当 GitHub 不可达时自动回退到当前节点的 `GET /api/extension/rules/starter.json`（无需登录，返回 `Access-Control-Allow-Origin: *` 和 `Cache-Control: public, max-age=300`）。
 
-官方入门包源码与静态文件维护在 **[`touched-page/extension`](https://github.com/touched-page/extension)**（`https://raw.githubusercontent.com/touched-page/extension/main/rules/starter.json`，当前版本 `1.1.0`，包含 14 条规则，覆盖 12 个跨媒介站点：Letterboxd、MyAnimeList（动画和漫画）、Goodreads、HowLongToBeat、TapTap、IGDB、起点中文网、TMDB（电影和剧集）、哔哩哔哩番剧、微信读书、RateYourMusic、MusicBrainz）。
+官方入门包源码与静态文件维护在 **[`touched-page/extension`](https://github.com/touched-page/extension)**（`https://raw.githubusercontent.com/touched-page/extension/main/rules/starter.json`，当前版本 `1.2.0`，包含 14 条规则，覆盖 12 个跨媒介站点：Letterboxd、MyAnimeList（动画和漫画）、Goodreads、HowLongToBeat、TapTap、IGDB、起点中文网、TMDB（电影和剧集）、哔哩哔哩番剧、微信读书、RateYourMusic、MusicBrainz，每条规则均含声明式 `badge` 定义）。
 
 1. 将符合 `touched.page/site-rules/v1` 的规则包 JSON 提交到公开 GitHub 仓库（或发布为 GitHub Gist），复制 `raw.githubusercontent.com` 或 `gist.githubusercontent.com` 上的 HTTPS Raw 链接。
 2. 如希望让所有用户在扩展内一键安装，可向 **[`touched-page/extension-store`](https://github.com/touched-page/extension-store)** 提交 Pull Request，将规则包条目加入 `registry.json`（CI 会自动拉取并校验规则包安全限制）。

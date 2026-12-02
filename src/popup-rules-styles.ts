@@ -369,4 +369,17 @@ export const POPUP_RULES_STYLES = `
     margin: 0; font-family: var(--tp-font-mono); font-size: 10.5px; line-height: 1.3;
     color: var(--tp-ink-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
+
+  /* Declarative Safe Circular Site Rule Badge (touched.page/site-rules/v1) */
+  .tp-rule-badge {
+    box-sizing: border-box; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 20px; height: 20px; border-radius: 999px;
+    font-family: var(--tp-font-sans); font-size: 9px; font-weight: 800;
+    letter-spacing: -0.03em; line-height: 1; user-select: none;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  }
+  .tp-rule-badge[data-badge-len="3"] { font-size: 7.5px; letter-spacing: -0.05em; }
+  .tp-rule-badge[data-badge-size="md"] { width: 24px; height: 24px; font-size: 10px; }
+  .tp-rules-test-head { justify-content: flex-start; }
 `;

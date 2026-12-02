@@ -3,6 +3,7 @@ import type { InstalledRulePack, RulePacksState } from './rule-packs-storage';
 import type { RuleStoreCatalog, RuleStorePack } from './rule-store';
 import { STARTER_RULE_PACK_ID, type RulePack } from './site-rules/index.js';
 import { createSvgIcon, type PopupIconName } from './popup-icons';
+import { createRuleBadgeNode, resolvePopupRuleBadge } from './popup-badge';
 import { renderRuleStoreBody } from './popup-rules-store';
 
 export interface RulePacksController {
@@ -236,6 +237,11 @@ export function mountRulesPanel(doc: Document, container: HTMLElement, options: 
     }
 
     const { work } = result.detection;
+    const matchBadgeNode = createRuleBadgeNode(
+      doc,
+      result.matchedRuleBadge ?? work.matchedRuleBadge ?? resolvePopupRuleBadge(work.namespace),
+      { size: 'sm', title: result.matchedRuleName || work.namespace },
+    );
     badge.dataset.match = result.matchKind;
     badge.textContent = result.matchKind === 'declarative'
       ? `命中规则：${result.matchedRuleName || result.matchedRuleId || '自定义规则'}`
@@ -256,7 +262,10 @@ export function mountRulesPanel(doc: Document, container: HTMLElement, options: 
       dd.dataset.testField = key;
       kv.append(el(doc, 'dt', undefined, key), dd);
     }
-    testResultBox.append(el(doc, 'div', 'tp-rules-test-head', undefined, badge), kv);
+    testResultBox.append(
+      el(doc, 'div', 'tp-rules-test-head', undefined, ...(matchBadgeNode ? [matchBadgeNode] : []), badge),
+      kv,
+    );
     if (result.warnings.length > 0) {
       testResultBox.append(el(doc, 'ul', 'tp-rules-warnings', undefined, ...result.warnings.map(w => el(doc, 'li', undefined, w))));
     }
@@ -321,9 +330,14 @@ export function mountRulesPanel(doc: Document, container: HTMLElement, options: 
         toggle.dataset.ruleToggle = rule.id;
         toggle.setAttribute('aria-label', `启用或停用规则 ${rule.name}`);
 
+        const ruleBadgeNode = createRuleBadgeNode(doc, rule.badge ?? resolvePopupRuleBadge(rule.namespace), {
+          size: 'sm',
+          title: rule.name,
+        });
         const row = el(doc, 'div', 'tp-rules-row', undefined,
           el(doc, 'div', 'tp-rules-row-info', undefined,
             el(doc, 'div', 'tp-rules-row-head', undefined,
+              ...(ruleBadgeNode ? [ruleBadgeNode] : []),
               el(doc, 'span', 'tp-rules-row-name', rule.name),
               el(doc, 'span', 'tp-rules-ns', rule.namespace),
               el(doc, 'span', 'tp-rules-cat', CATEGORY_LABELS[rule.category] ?? rule.category),

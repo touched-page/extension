@@ -225,8 +225,16 @@ export function extractWithDeclarativeRules({ url, document, rules, fallback, js
         const match = /\b(?:18|19|20|21)\d{2}\b/.exec(value);
         return match ? Number(match[0]) : undefined;
       }) ?? fallback.releaseYear,
+      ...(rule.badge ? { matchedRuleBadge: rule.badge } : {}),
       extractionMethod: 'site_rule',
-      rawMetadata: { ...fallback.rawMetadata, ruleId: rule.id, declarativeRuleId: rule.id, declarativeRuleName: rule.name, warnings },
+      rawMetadata: {
+        ...fallback.rawMetadata,
+        ruleId: rule.id,
+        declarativeRuleId: rule.id,
+        declarativeRuleName: rule.name,
+        ...(rule.badge ? { declarativeRuleBadge: rule.badge } : {}),
+        warnings,
+      },
     };
     return { candidate, matchedRule: rule, warnings };
   }

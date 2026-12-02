@@ -3,7 +3,7 @@
   "id": "touched-community-starter",
   "name": "Touched Community Starter",
   "description": "Curated capture rules for Letterboxd, MyAnimeList, Goodreads, HowLongToBeat, TapTap, IGDB, Qidian, TMDB, Bilibili Bangumi, WeRead, RateYourMusic, and MusicBrainz.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "touched.page",
   "rules": [
     {
@@ -18,6 +18,12 @@
       "category": "video",
       "subtype": "movie",
       "canonicalUrlTemplate": "https://letterboxd.com/film/{id}/",
+      "badge": {
+        "label": "LB",
+        "bg": "#14181C",
+        "fg": "#00E054",
+        "icon": "film"
+      },
       "externalId": {
         "from": "path"
       },
@@ -131,6 +137,12 @@
       "category": "video",
       "subtype": "anime",
       "canonicalUrlTemplate": "https://myanimelist.net/{id}",
+      "badge": {
+        "label": "MAL",
+        "bg": "#2E51A2",
+        "fg": "#FFFFFF",
+        "icon": "film"
+      },
       "externalId": {
         "from": "path",
         "pattern": "^/(anime/[0-9]+)(?:/|$)",
@@ -255,6 +267,12 @@
       "category": "book",
       "subtype": "comic",
       "canonicalUrlTemplate": "https://myanimelist.net/{id}",
+      "badge": {
+        "label": "MAL",
+        "bg": "#2E51A2",
+        "fg": "#FFFFFF",
+        "icon": "book"
+      },
       "externalId": {
         "from": "path",
         "pattern": "^/(manga/[0-9]+)(?:/|$)",
@@ -380,6 +398,12 @@
       "category": "book",
       "subtype": "novel",
       "canonicalUrlTemplate": "https://www.goodreads.com/book/show/{id}",
+      "badge": {
+        "label": "GR",
+        "bg": "#553B08",
+        "fg": "#F4F1EA",
+        "icon": "book"
+      },
       "externalId": {
         "from": "path"
       },
@@ -493,6 +517,12 @@
       "pathPattern": "^/game/([0-9]+)(?:/|$)",
       "category": "game",
       "canonicalUrlTemplate": "https://howlongtobeat.com/game/{id}",
+      "badge": {
+        "label": "HLB",
+        "bg": "#1E3A5F",
+        "fg": "#FFFFFF",
+        "icon": "game"
+      },
       "externalId": {
         "from": "path"
       },
@@ -585,6 +615,12 @@
       "pathPattern": "^/app/([0-9]+)(?:/|$)",
       "category": "game",
       "canonicalUrlTemplate": "https://{host}/app/{id}",
+      "badge": {
+        "label": "TT",
+        "bg": "#0D7A76",
+        "fg": "#FFFFFF",
+        "icon": "game"
+      },
       "externalId": {
         "from": "path"
       },
@@ -686,6 +722,12 @@
       "pathPattern": "^/games/([a-z0-9-]+)(?:/|$)",
       "category": "game",
       "canonicalUrlTemplate": "https://www.igdb.com/games/{id}",
+      "badge": {
+        "label": "IG",
+        "bg": "#6441A5",
+        "fg": "#FFFFFF",
+        "icon": "game"
+      },
       "externalId": {
         "from": "path"
       },
@@ -798,6 +840,12 @@
       "category": "book",
       "subtype": "web_novel",
       "canonicalUrlTemplate": "https://book.qidian.com/info/{id}/",
+      "badge": {
+        "label": "QD",
+        "bg": "#BF2C24",
+        "fg": "#FFFFFF",
+        "icon": "qidian"
+      },
       "externalId": {
         "from": "path"
       },
@@ -915,6 +963,12 @@
       "category": "video",
       "subtype": "movie",
       "canonicalUrlTemplate": "https://www.themoviedb.org/{id}",
+      "badge": {
+        "label": "TM",
+        "bg": "#032541",
+        "fg": "#90CEA1",
+        "icon": "tmdb"
+      },
       "externalId": {
         "from": "path",
         "pattern": "^/(movie/[0-9]+)(?:[-/]|$)",
@@ -1036,6 +1090,12 @@
       "category": "video",
       "subtype": "tv",
       "canonicalUrlTemplate": "https://www.themoviedb.org/{id}",
+      "badge": {
+        "label": "TM",
+        "bg": "#032541",
+        "fg": "#90CEA1",
+        "icon": "tmdb"
+      },
       "externalId": {
         "from": "path",
         "pattern": "^/(tv/[0-9]+)(?:[-/]|$)",
@@ -1156,6 +1216,12 @@
       "category": "video",
       "subtype": "anime",
       "canonicalUrlTemplate": "https://www.bilibili.com/bangumi/media/{id}",
+      "badge": {
+        "label": "BL",
+        "bg": "#CC3363",
+        "fg": "#FFFFFF",
+        "icon": "bilibili"
+      },
       "externalId": {
         "from": "path"
       },
@@ -1264,6 +1330,12 @@
       "category": "book",
       "subtype": "book",
       "canonicalUrlTemplate": "https://weread.qq.com/web/bookDetail/{id}",
+      "badge": {
+        "label": "WR",
+        "bg": "#1B6EF3",
+        "fg": "#FFFFFF",
+        "icon": "weread"
+      },
       "externalId": {
         "from": "path"
       },
@@ -1371,6 +1443,12 @@
       "category": "music",
       "subtype": "album",
       "canonicalUrlTemplate": "https://rateyourmusic.com/release/{id}/",
+      "badge": {
+        "label": "RYM",
+        "bg": "#1D4E89",
+        "fg": "#FFFFFF",
+        "icon": "music"
+      },
       "externalId": {
         "from": "path"
       },
@@ -1482,6 +1560,12 @@
       "category": "music",
       "subtype": "music",
       "canonicalUrlTemplate": "https://musicbrainz.org/release-group/{id}",
+      "badge": {
+        "label": "MB",
+        "bg": "#BA478F",
+        "fg": "#FFFFFF",
+        "icon": "music"
+      },
       "externalId": {
         "from": "path"
       },

@@ -45,7 +45,7 @@ flowchart LR
    - **服务器地址**：填写 `https://touched.page` 或你的自建 `touched-node` HTTPS 域名（不含末尾斜杠）。
    - **API Key**：在主站 `/settings` 生成的作用域密钥（`tp_live_...`，含 `read:self` 与 `mark:write`），或自建节点 `.env` 中的 `OWNER_KEY`。
 
-## 内置规则与官方 12 站点入门包（`v1.1.0`）
+## 内置规则与官方 12 站点入门包（`v1.2.0`）
 
 扩展内置识别覆盖 **Steam、豆瓣（书影音游）、Bangumi、VNDB、ErogameScape、DLsite** 及通用 Open Graph 回退；在此基础上，[`rules/starter.json`](./rules/starter.json) 额外提供 **12 个跨媒介站点的 14 条声明式规则**：
 

@@ -7,6 +7,7 @@ import { makeExtensionCoverDataUri } from './editorial-cover';
 import { POPUP_STYLES } from './popup-styles';
 import { evaluateExtensionReviewNote, REVIEW_NOTE_MAX, REVIEW_NOTE_MAX_WEIGHT, STATUS_TEXT_MAX, weightedTextLength } from './limits';
 import { createSvgIcon } from './popup-icons';
+import { createRuleBadgeNode, resolvePopupRuleBadge, SOURCE_DISPLAY_LABELS } from './popup-badge';
 import { createLinkExistingPanel, resolveLinkedMatch } from './popup-link-panel';
 import { createCategoryAndListControls, createTagsControl, createTopicsControl, describeSystemList, extractWorkIdFromResponse, getCommunityCount, getDiscussUrl, parseTags, renderDrawerContent, type SystemListSelection } from './popup-drawer';
 import { createEl, createSafeAnchor, isSafeHttpUrl, mountConnectionChrome, normalizeBaseUrl, type ConnectionSaveInput, type ConnectionSaveResult } from './popup-connection';
@@ -32,12 +33,6 @@ export interface PopupOptions {
   onRulesClose?: (changed: boolean) => void;
 }
 
-const SOURCES: Record<string, string> = {
-  steam: 'Steam', douban: '豆瓣', bangumi: 'Bangumi', erogamescape: '批评空间',
-  vndb: 'VNDB', bilibili: '哔哩哔哩', imdb: 'IMDb', tmdb: 'TMDB', goodreads: 'Goodreads',
-  letterboxd: 'Letterboxd', mal: 'MyAnimeList', howlongtobeat: 'HowLongToBeat', taptap: 'TapTap', igdb: 'IGDB',
-  qidian: '起点中文网', weread: '微信读书', rym: 'RateYourMusic', musicbrainz: 'MusicBrainz',
-};
 const STATUS_SUGGESTIONS = ['正在体验', '已通关', '二周目', '暂搁'] as const;
 
 /** Render exclusively into a popup/sidepanel document, never into the host page. */
@@ -78,7 +73,8 @@ export function renderPopup(root: HTMLElement, options: PopupOptions) {
   }
 
   // 1. Emby Ambient Work Hero
-  const sourceLabel = SOURCES[work.namespace] ?? (work.extractionMethod === 'opengraph' ? 'OpenGraph' : work.namespace);
+  const sourceLabel = SOURCE_DISPLAY_LABELS[work.namespace] ?? (work.extractionMethod === 'opengraph' ? 'OpenGraph' : work.namespace);
+  const heroRuleBadge = createRuleBadgeNode(doc, resolvePopupRuleBadge(work.namespace, work.matchedRuleBadge), { size: 'sm', title: sourceLabel });
   const title = Object.assign(createEl(doc, 'textarea'), { name: 'title', rows: 1, value: work.extractedTitle, placeholder: '作品标题' });
   title.setAttribute('aria-label', '作品标题');
   const resizeTitle = () => {
@@ -125,7 +121,7 @@ export function renderPopup(root: HTMLElement, options: PopupOptions) {
     doc, 'div', 'tp-hero', undefined, heroBg, heroScrim, cover,
     createEl(
       doc, 'div', 'tp-hero-meta', undefined,
-      createEl(doc, 'div', 'tp-source-row', undefined, createEl(doc, 'span', 'badge', sourceLabel), refBadge, savedBadge, heroLinkSlot),
+      createEl(doc, 'div', 'tp-source-row', undefined, ...(heroRuleBadge ? [heroRuleBadge] : []), createEl(doc, 'span', 'badge', sourceLabel), refBadge, savedBadge, heroLinkSlot),
       title,
       createEl(doc, 'div', 'tp-hero-foot', undefined, ...(subInfo ? [createEl(doc, 'span', 'tp-meta-sub', subInfo)] : []), dirtyCue),
     ),

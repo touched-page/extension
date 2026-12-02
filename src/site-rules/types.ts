@@ -48,6 +48,12 @@ export interface ExtractedWorkCandidate {
   isNsfw?: boolean;
   creatorText?: string;
   partContext?: string;
+  matchedRuleBadge?: {
+    label: string;
+    bg: string;
+    fg: string;
+    icon?: string;
+  };
   extractionMethod: 'site_rule' | 'opengraph' | 'ai_fallback' | 'manual';
   rawMetadata: Record<string, unknown>;
 }

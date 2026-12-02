@@ -40,12 +40,39 @@ const page = (body: string, head = '') => `<html><head>${head}</head><body>${bod
 describe('declarative rule pack validation', () => {
   it('accepts the starter pack as both an object and serialized JSON', () => {
     expect(STARTER_RULE_PACK.protocol).toBe('touched.page/site-rules/v1');
-    expect(STARTER_RULE_PACK.version).toBe('1.1.0');
+    expect(STARTER_RULE_PACK.version).toBe('1.2.0');
     expect(STARTER_RULE_PACK.rules).toHaveLength(14);
     expect(new Set(STARTER_RULE_PACK.rules.map(rule => rule.namespace)).size).toBe(12);
+    expect(STARTER_RULE_PACK.rules.every(rule => Boolean(rule.badge))).toBe(true);
     const expected = { ok: true, pack: STARTER_RULE_PACK };
     expect(validateRulePack(STARTER_RULE_PACK)).toEqual(expected);
     expect(validateRulePackJson(starterJson)).toEqual(expected);
+  });
+
+  it('validates declarative rule badges strictly and rejects XSS, SVG, URLs, bad hex, long labels, and unknown icons', () => {
+    expect(validateRulePack(withRule({ badge: { label: 'ST', bg: '#132E53', fg: '#FFFFFF', icon: 'steam' } }))).toMatchObject({ ok: true });
+    expect(validateRulePack(withRule({ badge: { label: 'A+1', bg: '#0a0b0c', fg: '#f8fafc' } }))).toMatchObject({ ok: true });
+    const invalidBadges: unknown[] = [
+      { label: '', bg: '#112233', fg: '#FFFFFF' },
+      { label: 'ABCD', bg: '#112233', fg: '#FFFFFF' },
+      { label: '<b>', bg: '#112233', fg: '#FFFFFF' },
+      { label: '<svg/onload=1>', bg: '#112233', fg: '#FFFFFF' },
+      { label: 'ST\n', bg: '#112233', fg: '#FFFFFF' },
+      { label: '豆瓣', bg: '#112233', fg: '#FFFFFF' },
+      { label: 'ST', bg: '#fff', fg: '#000000' },
+      { label: 'ST', bg: '#112233;background:url(x)', fg: '#FFFFFF' },
+      { label: 'ST', bg: '#112233', fg: 'white' },
+      { label: 'ST', bg: '#112233', fg: 'https://evil.example/a.png' },
+      { label: 'ST', bg: '#112233', fg: '#FFFFFF', icon: 'data:image/svg+xml,<svg/>' },
+      { label: 'ST', bg: '#112233', fg: '#FFFFFF', icon: 'https://evil.example/i.svg' },
+      { label: 'ST', bg: '#112233', fg: '#FFFFFF', icon: 'custom-evil' },
+      { label: 'ST', bg: '#112233', fg: '#FFFFFF', svg: '<svg></svg>' },
+      { label: 'ST', bg: '#112233', fg: '#FFFFFF', iconUrl: 'https://evil.example/a.png' },
+    ];
+    for (const badBadge of invalidBadges) {
+      expect(validateRulePack(withRule({ badge: badBadge as DeclarativeSiteRule['badge'] }))).toMatchObject({ ok: false });
+      expect(validateRulePackJson(JSON.stringify(withRule({ badge: badBadge as DeclarativeSiteRule['badge'] })))).toMatchObject({ ok: false });
+    }
   });
 
   it.each([

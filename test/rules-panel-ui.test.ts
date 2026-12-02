@@ -57,6 +57,10 @@ describe('extension rule packs manager UI (站点规则)', () => {
     expect(panel.hidden).toBe(true);
     expect(shell.dataset.rulesOpen).toBeUndefined();
     expect(shadow.textContent).toContain('Letterboxd');
+    const heroBadge = shadow.querySelector<HTMLElement>('.tp-source-row [data-rule-badge="true"]');
+    expect(heroBadge).not.toBeNull();
+    expect(heroBadge!.textContent).toBe('LB');
+    expect(heroBadge!.dataset.badgeIcon).toBe('film');
 
     shadow.querySelector<HTMLButtonElement>('[data-rules-toggle="true"]')!.click();
     expect(panel.hidden).toBe(false);
@@ -66,6 +70,7 @@ describe('extension rule packs manager UI (站点规则)', () => {
     await vi.waitFor(() => expect(panel.querySelectorAll('[data-rule-toggle]').length).toBe(STARTER_RULE_PACK.rules.length));
     expect(panel.textContent).toContain('Touched Community Starter');
     expect(panel.querySelector<HTMLButtonElement>('[data-subscribe-official="true"]')!.textContent).toBe('更新官方规则包');
+    expect(panel.querySelectorAll('.tp-rules-row [data-rule-badge="true"]').length).toBe(STARTER_RULE_PACK.rules.length);
 
     const toggle = panel.querySelector<HTMLInputElement>('[data-rule-toggle="letterboxd-film"]')!;
     expect(toggle.checked).toBe(true);
