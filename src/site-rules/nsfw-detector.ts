@@ -1,7 +1,7 @@
 import { parseHTML } from 'linkedom';
 
 export const ADULT_SITE_NAMESPACES = ['erogamescape', 'dlsite', 'fanza', 'getchu'] as const;
-const ADULT_HOSTS = ['erogamescape.dyndns.org', 'erogamescape.org', 'dlsite.com', 'dmm.co.jp', 'fanza.co.jp', 'getchu.com'];
+const ADULT_HOSTS = ['erogamescape.dyndns.org', 'erogamescape.org', 'dlsite.com', 'dmm.co.jp', 'fanza.co.jp', 'getchu.com', 'novel18.syosetsu.com'];
 
 export function isAdultSiteNamespace(ns?: string | null): boolean {
   return ADULT_SITE_NAMESPACES.some(adult => adult === ns?.trim().toLowerCase());

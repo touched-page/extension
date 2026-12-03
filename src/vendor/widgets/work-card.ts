@@ -27,6 +27,7 @@ export {
   normalizeRating,
   normalizeTheme,
   getStatusLabel,
+  getSubtypeLabel,
   getCategoryBadgeLabel,
   sanitizeUrl,
   resolveSourcePlatformLabel,
@@ -243,7 +244,7 @@ export class TouchedWorkCardElement extends BaseHTMLElement {
   static get observedAttributes(): string[] {
     return [
       'work-url', 'work-sources', 'work-title', 'category', 'subtype', 'cover-url',
-      'rating', 'status', 'status-text', 'system-list', 'note', 'part-context',
+      'rating', 'status', 'status-text', 'system-list', 'hide-unrated-badge', 'note', 'part-context',
       'discuss-url', 'theme', 'locale', 'lang',
     ];
   }
@@ -449,6 +450,7 @@ export class TouchedWorkCardElement extends BaseHTMLElement {
       status: normalizeStatus(this.getAttribute('status')),
       statusText: this.statusText,
       systemList: this.systemList,
+      hideUnratedBadge: this.hasAttribute('hide-unrated-badge') && this.getAttribute('hide-unrated-badge') !== 'false',
       note: this.getAttribute('note') ?? undefined,
       partContext: this.getAttribute('part-context') ?? undefined,
       discussUrl: this.getAttribute('discuss-url') ?? undefined,

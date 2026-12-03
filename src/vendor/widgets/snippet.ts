@@ -92,6 +92,7 @@ export function generateWorkCardHtml(props: WorkCardProps, options?: { includeSc
   const statusText = normalizeStatus(props.statusText || props.partContext);
   if (statusText?.trim()) attrs.push(['status-text', statusText.trim()]);
   if (props.systemList) attrs.push(['system-list', props.systemList]);
+  if (props.hideUnratedBadge) attrs.push(['hide-unrated-badge', 'true']);
   if (status) {
     attrs.push(['status', status]);
   }
@@ -123,7 +124,7 @@ export function generateWorkCardHtml(props: WorkCardProps, options?: { includeSc
     : `<span>《${escapeHtml(title)}》</span>`;
   const semanticRating = props.systemList ? normalizeRating(props.systemList) : rating;
   const label = getRatingSemanticLabel(semanticRating) ||
-    (props.systemList === 'archive' ? '归档' : props.systemList === 'ready' ? '收藏' : '');
+    (props.hideUnratedBadge ? '' : props.systemList === 'archive' ? '归档' : props.systemList === 'ready' ? '收藏' : '');
   const fallback = [titleHtml, ...[label, statusText, props.note]
     .filter((value): value is string => Boolean(value?.trim()))
     .map(escapeHtml)].join(' · ');

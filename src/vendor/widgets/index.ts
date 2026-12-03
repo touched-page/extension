@@ -10,6 +10,7 @@ export {
   RATING_SEMANTIC_I18N,
   WORK_CARD_STYLES,
   getStatusLabel,
+  getSubtypeLabel,
   getCategoryBadgeLabel,
   getRatingSemanticLabel,
   normalizeCategory,

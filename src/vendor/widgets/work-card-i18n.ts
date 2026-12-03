@@ -194,6 +194,23 @@ export function getStatusLabel(category: WorkCategory, status: ConsumptionStatus
   return (labels[category] ?? labels.other)[index] ?? status;
 }
 
+const SUBTYPE_I18N: Record<'zh-CN' | 'zh-TW' | 'ja' | 'ko' | 'en', string[]> = {
+  'zh-CN': Object.values(SUBTYPE_LABEL_MAP),
+  'zh-TW': ['動畫', '電影', '劇集', '紀錄片', '漫畫', '小說', '網文', '輕小說', '書籍', '視覺小說', '播客', '音樂', '專輯', '廣播劇', '角色扮演', '冒險', '銀河惡魔城', '平台跳躍', '肉鴿動作'],
+  ja: ['アニメ', '映画', 'ドラマ', 'ドキュメンタリー', '漫画', '小説', 'Web小説', 'ライトノベル', '書籍', 'ノベルゲーム', 'ポッドキャスト', '音楽', 'アルバム', 'ラジオドラマ', 'RPG', 'アドベンチャー', 'メトロイドヴァニア', 'アクション', 'ローグライク'],
+  ko: ['애니메이션', '영화', '드라마', '다큐멘터리', '만화', '소설', '웹소설', '라이트노벨', '도서', '비주얼노벨', '팟캐스트', '음악', '앨범', '오디오드라마', 'RPG', '어드벤처', '메트로배니아', '플랫포머', '로그라이크'],
+  en: ['Anime', 'Movie', 'TV', 'Documentary', 'Comic', 'Novel', 'Web Novel', 'Light Novel', 'Book', 'Visual Novel', 'Podcast', 'Music', 'Album', 'Radio Drama', 'RPG', 'Adventure', 'Metroidvania', 'Platformer', 'Roguelike'],
+};
+const SUBTYPE_KEYS = Object.keys(SUBTYPE_LABEL_MAP);
+
+export function getSubtypeLabel(subtype?: string | null, locale = 'zh-CN'): string {
+  if (!subtype || !subtype.trim()) return '';
+  const key = resolveLocaleKey(locale);
+  const cleanSubtype = subtype.trim().toLowerCase();
+  const idx = SUBTYPE_KEYS.indexOf(cleanSubtype);
+  return (idx >= 0 ? SUBTYPE_I18N[key][idx] : undefined) ?? subtype.trim();
+}
+
 export function getCategoryBadgeLabel(category: WorkCategory, subtype?: string | null, locale = 'zh-CN'): string {
   const key = resolveLocaleKey(locale);
   const categories = {
@@ -203,17 +220,9 @@ export function getCategoryBadgeLabel(category: WorkCategory, subtype?: string |
     ko: { book: '도서', screen: '영상', game: '게임', audio: '오디오', other: '작품' },
     en: { book: 'Book', screen: 'Screen', game: 'Game', audio: 'Audio', other: 'Work' },
   }[key];
-  const subtypes = {
-    'zh-CN': Object.values(SUBTYPE_LABEL_MAP),
-    'zh-TW': ['動畫', '電影', '劇集', '紀錄片', '漫畫', '小說', '網文', '輕小說', '書籍', '視覺小說', '播客', '音樂', '專輯', '廣播劇', '角色扮演', '冒險', '銀河惡魔城', '平台跳躍', '肉鴿動作'],
-    ja: ['アニメ', '映画', 'ドラマ', 'ドキュメンタリー', '漫画', '小説', 'Web小説', 'ライトノベル', '書籍', 'ノベルゲーム', 'ポッドキャスト', '音楽', 'アルバム', 'ラジオドラマ', 'RPG', 'アドベンチャー', 'メトロイドヴァニア', 'アクション', 'ローグライク'],
-    ko: ['애니메이션', '영화', '드라마', '다큐멘터리', '만화', '소설', '웹소설', '라이트노벨', '도서', '비주얼노벨', '팟캐스트', '음악', '앨범', '오디오드라마', 'RPG', '어드벤처', '메트로배니아', '플랫포머', '로그라이크'],
-    en: ['Anime', 'Movie', 'TV', 'Documentary', 'Comic', 'Novel', 'Web Novel', 'Light Novel', 'Book', 'Visual Novel', 'Podcast', 'Music', 'Album', 'Radio Drama', 'RPG', 'Adventure', 'Metroidvania', 'Platformer', 'Roguelike'],
-  }[key];
   const baseLabel = categories[category] ?? categories.other;
-  if (!subtype || !subtype.trim()) return baseLabel;
-  const cleanSubtype = subtype.trim().toLowerCase();
-  const subtypeLabel = subtypes[Object.keys(SUBTYPE_LABEL_MAP).indexOf(cleanSubtype)] ?? subtype.trim();
+  const subtypeLabel = getSubtypeLabel(subtype, locale);
+  if (!subtypeLabel) return baseLabel;
   if (subtypeLabel === baseLabel) return baseLabel;
   return `${baseLabel} · ${subtypeLabel}`;
 }
