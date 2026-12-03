@@ -5,8 +5,10 @@ import type { SpaceTopicEntry } from './space-matcher';
 import { createSvgIcon } from './popup-icons';
 import { createEl, createSafeAnchor, normalizeBaseUrl } from './popup-connection';
 
+const stripLeadingHashes = (tag: string): string => tag.trim().replace(/^#+/, '').trim();
+
 export const parseTags = (raw: string): string[] =>
-  [...new Set(raw.split(/[,，]/).map(tag => tag.trim().slice(0, 40)).filter(Boolean))].slice(0, 50);
+  [...new Set(raw.split(/[,，]/).map(tag => stripLeadingHashes(tag).slice(0, 40)).filter(Boolean))].slice(0, 50);
 
 export function describeSystemList(value: 'ready' | 'archive' | 1 | 2 | 3 | 4 | 5): { label: string; tier?: string } {
   if (value === 'ready') return { label: '收藏' };
@@ -262,8 +264,9 @@ export function createTagsControl(
   getPopularTags: () => string[],
   onChange: () => void,
 ) {
+  const normalizedInitial = [...new Set(initialTags.map(tag => stripLeadingHashes(tag).slice(0, 40)).filter(Boolean))].slice(0, 50);
   const input = Object.assign(createEl(doc, 'input'), {
-    id: 'tp-tags-input', name: 'tags', value: initialTags.join(', '), placeholder: '配乐封神, 叙事诡计, 慢热',
+    id: 'tp-tags-input', name: 'tags', value: normalizedInitial.join(', '), placeholder: '配乐封神, 叙事诡计, 慢热',
   });
   const preview = Object.assign(createEl(doc, 'div', 'tp-tag-preview'), { hidden: true });
   const suggestionsRow = Object.assign(createEl(doc, 'div', 'tp-suggest-row'), { hidden: true });
@@ -275,7 +278,7 @@ export function createTagsControl(
   const element = createEl(doc, 'div', 'tp-field', undefined, label, input, preview, suggestionsRow, limitHint);
 
   function render() {
-    const rawTokens = input.value.split(/[,，]/).map(tag => tag.trim()).filter(Boolean);
+    const rawTokens = input.value.split(/[,，]/).map(stripLeadingHashes).filter(Boolean);
     limitHint.hidden = !rawTokens.some(tag => tag.length > 40);
     const items = parseTags(input.value);
     preview.replaceChildren(
@@ -295,7 +298,9 @@ export function createTagsControl(
     preview.hidden = items.length === 0;
 
     const activeSet = new Set(items);
-    const suggestions = getPopularTags().filter(t => !activeSet.has(t)).slice(0, 8);
+    const suggestions = [...new Set(getPopularTags().map(tag => stripLeadingHashes(tag).slice(0, 40)).filter(Boolean))]
+      .filter(t => !activeSet.has(t))
+      .slice(0, 8);
     suggestionsRow.replaceChildren(
       ...suggestions.map(sug =>
         Object.assign(createEl(doc, 'button', 'tp-suggest-chip', `+ #${sug}`), {

@@ -297,7 +297,7 @@ export function createBackgroundClient(store: SettingsStore, fetcher: typeof fet
       }
       if (!isHttpUrl(input.url)) throw new Error('Invalid source URL');
       const normalizedTags = input.tags
-        ? [...new Set(input.tags.map(tag => tag.trim().slice(0, 40)).filter(Boolean))].slice(0, 50)
+        ? [...new Set(input.tags.map(tag => tag.trim().replace(/^#+/, '').trim().slice(0, 40)).filter(Boolean))].slice(0, 50)
         : undefined;
       const normalizedTopics = input.topicIds
         ? [...new Set(input.topicIds.map(id => id.trim()).filter(Boolean))].slice(0, 50)

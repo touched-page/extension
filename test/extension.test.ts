@@ -114,11 +114,11 @@ describe('isolated settings and background API', () => {
     await store.saveSettings({ apiKey: 'tp_live_extension_key', preferredLanguages: ['zh', 'ja'] });
     const fetcher = vi.fn(async () => new Response(JSON.stringify({ impressions: [], articles: [] }), { status: 200 }));
     const client = createBackgroundClient(store, fetcher as typeof fetch);
-    const mark: QuickMarkInput = { url: steam.url, namespace: 'steam', workId: '632470', status: '第三章太慢热先搁置', systemList: '4', rating: 4, statusText: '第三章太慢热先搁置', tags: ['叙事'], note: '第三章再见', partProgressText: '第三章', visibility: 'private', allowComments: false, isReconsume: true };
+    const mark: QuickMarkInput = { url: steam.url, namespace: 'steam', workId: '632470', status: '第三章太慢热先搁置', systemList: '4', rating: 4, statusText: '第三章太慢热先搁置', tags: ['#叙事', '叙事', ' #Sci-Fi ', '###'], note: '第三章再见', partProgressText: '第三章', visibility: 'private', allowComments: false, isReconsume: true };
     await client.submitQuickMark(mark);
     await client.fetchSideDrawerData(steam.url, { namespace: 'steam', workId: '632470' });
     const calls = fetcher.mock.calls as unknown as [string, RequestInit][];
-    expect(calls[0]).toEqual(['https://touched.page/api/marks', expect.objectContaining({ method: 'POST', body: JSON.stringify(mark), redirect: 'error', credentials: 'omit', headers: expect.objectContaining({ Authorization: 'Bearer tp_live_extension_key' }) })]);
+    expect(calls[0]).toEqual(['https://touched.page/api/marks', expect.objectContaining({ method: 'POST', body: JSON.stringify({ ...mark, tags: ['叙事', 'Sci-Fi'] }), redirect: 'error', credentials: 'omit', headers: expect.objectContaining({ Authorization: 'Bearer tp_live_extension_key' }) })]);
     const url = new URL(calls[1][0]);
     expect(url.pathname).toBe('/api/works/by-url');
     expect(url.searchParams.get('url')).toBe(steam.url);
@@ -335,6 +335,9 @@ describe('popup, onboarding and side drawer', () => {
     expect(submit).toHaveBeenCalledWith(expect.objectContaining({
       status: part.value, statusText: part.value, partProgressText: part.value, tags: ['配乐封神', '叙事诡计', '慢热'],
     }));
+    tags.value = '#Sci-Fi, Sci-Fi, ##时间循环, ###'; tags.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(ui.getQuickMarkInput().tags).toEqual(['Sci-Fi', '时间循环']);
+    expect([...ui.shadowRoot.querySelectorAll('.tp-tag-chip')].map(el => el.textContent)).toEqual(['#Sci-Fi', '#时间循环']);
     tags.value = Array.from({ length: 55 }, (_, index) => `Tag ${index}`).join(',');
     expect(ui.getQuickMarkInput().tags).toEqual(Array.from({ length: 50 }, (_, index) => `Tag ${index}`));
   });
