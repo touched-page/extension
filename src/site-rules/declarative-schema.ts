@@ -1,5 +1,24 @@
 import { z } from 'zod';
+import {
+  BADGE_HEX_COLOR_RE,
+  BADGE_ICON_KEYS,
+  BADGE_LABEL_RE,
+  isValidRuleBadge,
+  validateRuleBadge,
+  type BadgeIconKey,
+  type DeclarativeRuleBadge,
+} from '../vendor/shared/index.js';
 import type { WorkCategory } from './types';
+
+export {
+  BADGE_HEX_COLOR_RE,
+  BADGE_ICON_KEYS,
+  BADGE_LABEL_RE,
+  isValidRuleBadge,
+  validateRuleBadge,
+  type BadgeIconKey,
+  type DeclarativeRuleBadge,
+};
 
 export const DECLARATIVE_RULE_PACK_PROTOCOL = 'touched.page/site-rules/v1' as const;
 export const MAX_RULES_PER_PACK = 100;
@@ -14,40 +33,12 @@ export function mapDeclarativeCategoryToWorkCategory(cat: DeclarativeCategory): 
   return cat === 'video' ? 'screen' : cat === 'music' ? 'audio' : cat;
 }
 
-export const BADGE_ICON_KEYS = [
-  'steam',
-  'bangumi',
-  'douban',
-  'bilibili',
-  'vndb',
-  'tmdb',
-  'qidian',
-  'weread',
-  'dlsite',
-  'fanza',
-  'spotify',
-  'netease',
-  'game',
-  'film',
-  'book',
-  'music',
-  'globe',
-] as const;
-export type BadgeIconKey = (typeof BADGE_ICON_KEYS)[number];
-export const BADGE_LABEL_RE = /^[A-Za-z0-9.+]{1,3}(?![\s\S])/;
-export const BADGE_HEX_COLOR_RE = /^#[0-9A-Fa-f]{6}(?![\s\S])/;
-
 export const DeclarativeRuleBadgeSchema = z.object({
   label: z.string().regex(BADGE_LABEL_RE, 'Badge label must be 1-3 ASCII characters (A-Z, a-z, 0-9, ., +)'),
   bg: z.string().regex(BADGE_HEX_COLOR_RE, 'Badge bg must be a 6-digit hex color'),
   fg: z.string().regex(BADGE_HEX_COLOR_RE, 'Badge fg must be a 6-digit hex color'),
   icon: z.enum(BADGE_ICON_KEYS).optional(),
 }).strict();
-export type DeclarativeRuleBadge = z.infer<typeof DeclarativeRuleBadgeSchema>;
-
-export function isValidRuleBadge(badge: unknown): badge is DeclarativeRuleBadge {
-  return DeclarativeRuleBadgeSchema.safeParse(badge).success;
-}
 
 function quantifierAt(pattern: string, start: number): {
   length: number; repeats: boolean; unbounded: boolean; variable: boolean; max: number;

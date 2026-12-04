@@ -1,10 +1,14 @@
 import { parseHTML } from 'linkedom';
+import {
+  ADULT_SOURCE_NAMESPACES,
+  isAdultSourceHost,
+  isAdultSourceNamespace,
+} from '../vendor/shared/index.js';
 
-export const ADULT_SITE_NAMESPACES = ['erogamescape', 'dlsite', 'fanza', 'getchu'] as const;
-const ADULT_HOSTS = ['erogamescape.dyndns.org', 'erogamescape.org', 'dlsite.com', 'dmm.co.jp', 'fanza.co.jp', 'getchu.com', 'novel18.syosetsu.com'];
+export const ADULT_SITE_NAMESPACES = ADULT_SOURCE_NAMESPACES;
 
 export function isAdultSiteNamespace(ns?: string | null): boolean {
-  return ADULT_SITE_NAMESPACES.some(adult => adult === ns?.trim().toLowerCase());
+  return isAdultSourceNamespace(ns);
 }
 
 function hostname(url?: string, base?: string): string {
@@ -35,7 +39,7 @@ export function detectNsfwSignal(input: { namespace?: string; url?: string; html
   const { url, rawMetadata: meta = {} } = input;
   const ns = input.namespace?.trim().toLowerCase();
   const host = hostname(url);
-  if (isAdultSiteNamespace(ns) || ADULT_HOSTS.some(domain => onHost(host, domain))) return true;
+  if (isAdultSiteNamespace(ns) || isAdultSourceHost(host)) return true;
 
   const steam = ns === 'steam' || onHost(host, 'store.steampowered.com');
   const vndb = ns === 'vndb' || onHost(host, 'vndb.org');

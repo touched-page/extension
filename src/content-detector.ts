@@ -1,7 +1,6 @@
+import { validateRuleBadge, type DeclarativeRuleBadge } from './vendor/shared/index.js';
 import {
-  DeclarativeRuleBadgeSchema,
   extractFromHtmlAndUrl,
-  type DeclarativeRuleBadge,
   type DeclarativeSiteRule,
   type ExtractedWorkCandidate,
   type SiteRule,
@@ -41,8 +40,8 @@ function sanitizeLocalizedTitles(raw?: Record<string, string[]>): Record<string,
 }
 function sanitizeRuleBadge(raw: unknown): DeclarativeRuleBadge | undefined {
   if (!raw || typeof raw !== 'object') return undefined;
-  const parsed = DeclarativeRuleBadgeSchema.safeParse(raw);
-  return parsed.success ? parsed.data : undefined;
+  const parsed = validateRuleBadge(raw);
+  return parsed.ok ? parsed.badge : undefined;
 }
 function sanitizeDetection(candidate: ExtractedWorkCandidate): PageDetectionResult {
   const originalTitle = candidate.originalTitle ? clean(candidate.originalTitle).trim().slice(0, 300) || undefined : undefined;

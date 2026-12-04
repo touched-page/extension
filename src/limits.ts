@@ -1,38 +1,32 @@
-export const REVIEW_NOTE_MAX_WEIGHT = 2_000;
-export const REVIEW_NOTE_MAX = Math.floor(REVIEW_NOTE_MAX_WEIGHT / 2);
-export const REVIEW_QUOTE_MAX_WEIGHT = 198;
-export const REVIEW_QUOTE_MAX_CJK = Math.floor(REVIEW_QUOTE_MAX_WEIGHT / 2);
-export const STATUS_TEXT_MAX = 120;
-export const TOPIC_TITLE_MAX = 60;
-export const TOPIC_DESC_MAX = 300;
-export const URL_MAX = 2048;
+import {
+  getFirstReviewLine,
+  REVIEW_NOTE_MAX,
+  REVIEW_NOTE_MAX_WEIGHT,
+  REVIEW_QUOTE_MAX_WEIGHT,
+  weightedTextLength,
+} from './vendor/shared/index.js';
 
-export function codePointLength(value: string): number {
-  return Array.from(value).length;
-}
-
-export function weightedTextLength(str: string): number {
-  let weight = 0;
-  for (const ch of String(str ?? '').replace(/\r\n?/g, '\n').trim()) {
-    const cp = ch.codePointAt(0);
-    if (cp === undefined) continue;
-    if (cp <= 0x7f || (cp >= 0xff61 && cp <= 0xff9f)) {
-      weight += 1;
-    } else {
-      weight += 2;
-    }
-  }
-  return weight;
-}
-
-export function getFirstReviewLine(str: string): string {
-  const normalized = String(str ?? '').replace(/\r\n?/g, '\n');
-  for (const line of normalized.split('\n')) {
-    const trimmed = line.trim();
-    if (trimmed) return trimmed;
-  }
-  return '';
-}
+export {
+  codePointLength,
+  getFirstReviewLine,
+  REVIEW_NOTE_MAX,
+  REVIEW_NOTE_MAX_WEIGHT,
+  REVIEW_QUOTE_MAX_CJK,
+  REVIEW_QUOTE_MAX_WEIGHT,
+  STATUS_TEXT_MAX,
+  STATUS_TEXT_MAX_LEN,
+  TAG_MAX_LEN,
+  TAGS_MAX_COUNT,
+  TOPIC_DESC_MAX,
+  TOPIC_DESC_MAX_LEN,
+  TOPIC_TITLE_MAX,
+  TOPIC_TITLE_MAX_LEN,
+  truncateByWeight,
+  truncateToVisualWeight,
+  URL_MAX,
+  URL_MAX_LEN,
+  weightedTextLength,
+} from './vendor/shared/index.js';
 
 export function evaluateExtensionReviewNote(str: string): {
   totalWeight: number;

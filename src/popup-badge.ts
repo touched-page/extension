@@ -1,8 +1,9 @@
 import {
-  DeclarativeRuleBadgeSchema,
-  STARTER_RULE_PACK,
+  matchVerifiedSourceByNamespace,
+  validateRuleBadge,
   type DeclarativeRuleBadge,
-} from './site-rules/index.js';
+} from './vendor/shared/index.js';
+import { STARTER_RULE_PACK } from './site-rules/index.js';
 
 export const SOURCE_DISPLAY_LABELS: Record<string, string> = {
   steam: 'Steam',
@@ -29,19 +30,6 @@ export const SOURCE_DISPLAY_LABELS: Record<string, string> = {
   netease: '网易云音乐',
 };
 
-const BUILTIN_RULE_BADGES: Record<string, DeclarativeRuleBadge> = {
-  steam: { label: 'ST', bg: '#132E53', fg: '#FFFFFF', icon: 'steam' },
-  douban: { label: 'DB', bg: '#00B51D', fg: '#FFFFFF', icon: 'douban' },
-  bangumi: { label: 'BG', bg: '#F09199', fg: '#FFFFFF', icon: 'bangumi' },
-  vndb: { label: 'VN', bg: '#142841', fg: '#FFFFFF', icon: 'vndb' },
-  erogamescape: { label: 'ES', bg: '#D97706', fg: '#FFFFFF', icon: 'game' },
-  imdb: { label: 'IM', bg: '#F5C518', fg: '#111827', icon: 'film' },
-  dlsite: { label: 'DL', bg: '#052A83', fg: '#FFFFFF', icon: 'dlsite' },
-  fanza: { label: 'FZ', bg: '#B91C1C', fg: '#FFFFFF', icon: 'fanza' },
-  spotify: { label: 'SP', bg: '#14833B', fg: '#FFFFFF', icon: 'spotify' },
-  netease: { label: 'NCM', bg: '#C20C0C', fg: '#FFFFFF', icon: 'netease' },
-};
-
 const STARTER_BADGE_BY_NAMESPACE: Record<string, DeclarativeRuleBadge> = {};
 for (const rule of STARTER_RULE_PACK.rules) {
   if (rule.badge && !STARTER_BADGE_BY_NAMESPACE[rule.namespace.toLowerCase()]) {
@@ -54,11 +42,11 @@ export function resolvePopupRuleBadge(
   explicitBadge?: unknown,
 ): DeclarativeRuleBadge | undefined {
   if (explicitBadge !== undefined) {
-    const parsed = DeclarativeRuleBadgeSchema.safeParse(explicitBadge);
-    if (parsed.success) return parsed.data;
+    const parsed = validateRuleBadge(explicitBadge);
+    if (parsed.ok) return parsed.badge;
   }
   const key = (namespace || '').trim().toLowerCase();
-  return BUILTIN_RULE_BADGES[key] ?? STARTER_BADGE_BY_NAMESPACE[key];
+  return STARTER_BADGE_BY_NAMESPACE[key] ?? matchVerifiedSourceByNamespace(key)?.badge;
 }
 
 export function createRuleBadgeNode(
@@ -66,9 +54,9 @@ export function createRuleBadgeNode(
   badge: unknown,
   options: { size?: 'sm' | 'md'; title?: string } = {},
 ): HTMLSpanElement | null {
-  const parsed = DeclarativeRuleBadgeSchema.safeParse(badge);
-  if (!parsed.success) return null;
-  const { label, bg, fg, icon } = parsed.data;
+  const parsed = validateRuleBadge(badge);
+  if (!parsed.ok) return null;
+  const { label, bg, fg, icon } = parsed.badge;
   const node = doc.createElement('span');
   node.className = 'tp-rule-badge';
   node.dataset.ruleBadge = 'true';
