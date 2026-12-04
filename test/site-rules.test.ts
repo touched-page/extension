@@ -253,6 +253,23 @@ describe('declarative site rules', () => {
     // Query param semantics must remain intact (never strip ?game=13119)
     expect(new URL(egs.canonicalUrl).searchParams.get('game')).toBe('13119');
     expect(new URL(egs.canonicalUrl).searchParams.get('utm_source')).toBeNull();
+
+    const mirrorUrl = 'https://koko.kyara.top/game.php?game=13255';
+    const egsMirror = await extractFromHtmlAndUrl({ url: mirrorUrl, html: egsHtml });
+    expect(egsMirror).toMatchObject({
+      namespace: 'erogamescape',
+      externalId: '13255',
+      rawUrl: 'https://erogamescape.dyndns.org/~ap2/ero/toukei_kaiseki/game.php?game=13255',
+      canonicalUrl: 'https://erogamescape.dyndns.org/~ap2/ero/toukei_kaiseki/game.php?game=13255',
+      extractedTitle: 'WHITE ALBUM2 -introductory chapter-',
+      extractedCategory: 'game',
+      extractedSubtype: 'visual_novel',
+      creatorText: 'Leaf',
+      releaseYear: 2010,
+      isNsfw: true,
+      extractionMethod: 'site_rule',
+    });
+    expect(egsMirror.rawMetadata.mirrorSourceUrl).toBe(mirrorUrl);
   });
 
   it('extracts episode context for bangumi episodes', async () => {

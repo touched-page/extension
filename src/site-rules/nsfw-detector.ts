@@ -3,6 +3,7 @@ import {
   ADULT_SOURCE_NAMESPACES,
   isAdultSourceHost,
   isAdultSourceNamespace,
+  matchMirrorSourceUrl,
 } from '../vendor/shared/index.js';
 
 export const ADULT_SITE_NAMESPACES = ADULT_SOURCE_NAMESPACES;
@@ -37,9 +38,10 @@ const label = (node: Element) => (node.textContent ?? '').replace(/\s+/g, ' ').t
 /** Only inspect explicit signals on supported sources, not general age ratings or work descriptions. */
 export function detectNsfwSignal(input: { namespace?: string; url?: string; html?: string; rawMetadata?: Record<string, unknown> }): boolean {
   const { url, rawMetadata: meta = {} } = input;
-  const ns = input.namespace?.trim().toLowerCase();
-  const host = hostname(url);
-  if (isAdultSiteNamespace(ns) || isAdultSourceHost(host)) return true;
+  const mirror = url ? matchMirrorSourceUrl(url) : null;
+  const ns = input.namespace?.trim().toLowerCase() || mirror?.namespace;
+  const host = hostname(mirror?.canonicalUrl ?? url);
+  if (mirror?.isAdultNamespace || isAdultSiteNamespace(ns) || isAdultSourceHost(host)) return true;
 
   const steam = ns === 'steam' || onHost(host, 'store.steampowered.com');
   const vndb = ns === 'vndb' || onHost(host, 'vndb.org');

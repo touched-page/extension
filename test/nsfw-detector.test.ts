@@ -24,6 +24,11 @@ describe('explicit adult-only detection', () => {
     },
   );
 
+  it('treats adult mirror URLs (koko.kyara.top/game.php) as NSFW via declarative mirror registry', () => {
+    expect(detectNsfwSignal({ url: 'https://koko.kyara.top/game.php?game=13255' })).toBe(true);
+    expect(detectNsfwSignal({ url: 'https://koko.kyara.top/brand.php?brand=1' })).toBe(false);
+  });
+
   it.each([
     '<div class="adult_only"></div>',
     '<div id="store_item_adult_only"></div>',

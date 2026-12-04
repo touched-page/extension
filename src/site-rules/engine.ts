@@ -1,4 +1,5 @@
 import { parseHTML } from 'linkedom';
+import { matchMirrorSourceUrl } from '../vendor/shared/index.js';
 import { builtinRules } from './builtin-rules';
 import { extractJsonLdFromDocument, extractWithDeclarativeRules } from './declarative-engine';
 import type { DeclarativeSiteRule } from './declarative-schema';
@@ -171,14 +172,28 @@ export async function extractFromHtmlAndUrl({ url, html, customRules = [], decla
   url: string; html: string; customRules?: SiteRule[]; declarativeRules?: DeclarativeSiteRule[]; aiExtractor?: AiFallbackExtractor;
 }): Promise<ExtractedWorkCandidate> {
   if (!absolute(url, url)) throw new Error('Expected an absolute HTTP(S) URL');
+  const mirrorMatch = matchMirrorSourceUrl(url);
+  const effectiveUrl = mirrorMatch ? mirrorMatch.canonicalUrl : url;
   const { document } = parseHTML(html);
   const jsonLdItems = extractJsonLd(document);
-  let candidate = metadata(document, url, jsonLdItems);
+  let candidate = metadata(document, effectiveUrl, jsonLdItems);
+  if (mirrorMatch) {
+    candidate = {
+      ...candidate,
+      namespace: mirrorMatch.namespace,
+      externalId: mirrorMatch.externalId,
+      rawUrl: mirrorMatch.canonicalUrl,
+      canonicalUrl: mirrorMatch.canonicalUrl,
+      ...(mirrorMatch.mediaTypeHint ? { extractedCategory: mirrorMatch.mediaTypeHint === 'film' ? 'screen' : mirrorMatch.mediaTypeHint } : {}),
+      ...(mirrorMatch.subtypeHint ? { extractedSubtype: mirrorMatch.subtypeHint } : {}),
+      rawMetadata: { ...candidate.rawMetadata, mirrorSourceUrl: url },
+    };
+  }
   let matchedBuiltin = false;
   for (const input of [...customRules, ...builtinRules]) {
     const parsed = SiteRuleSchema.safeParse(input);
     if (!parsed.success) continue;
-    const match = url.match(new RegExp(parsed.data.urlPattern));
+    const match = effectiveUrl.match(new RegExp(parsed.data.urlPattern));
     if (!match) continue;
     const extracted = applyRule(parsed.data, match, document, candidate);
     if (extracted) {
@@ -189,7 +204,7 @@ export async function extractFromHtmlAndUrl({ url, html, customRules = [], decla
   }
   if (!matchedBuiltin && declarativeRules?.length) {
     const warnings: string[] = [];
-    const extracted = extractWithDeclarativeRules({ url, document, rules: declarativeRules, fallback: candidate, jsonLdItems, warnings });
+    const extracted = extractWithDeclarativeRules({ url: effectiveUrl, document, rules: declarativeRules, fallback: candidate, jsonLdItems, warnings });
     if (extracted) candidate = extracted.candidate;
     else if (warnings.length) candidate = { ...candidate, rawMetadata: { ...candidate.rawMetadata, warnings } };
   }
@@ -203,7 +218,7 @@ export async function extractFromHtmlAndUrl({ url, html, customRules = [], decla
       headings: [...document.querySelectorAll('main h1, main h2, h1, h2')].slice(0, 8).map((node) => text(node.textContent).slice(0, 200)),
       paragraph: select(document, 'main p, article p, p').slice(0, 1000),
     });
-    const inferred = await aiExtractor({ url, summary, candidate });
+    const inferred = await aiExtractor({ url: effectiveUrl, summary, candidate });
     if (inferred) {
       // AI may enrich descriptive fields, never overwrite a deterministic source identity.
       candidate = {
@@ -221,6 +236,6 @@ export async function extractFromHtmlAndUrl({ url, html, customRules = [], decla
       };
     }
   }
-  const isNsfw = detectNsfwSignal({ namespace: candidate.namespace, url, html, rawMetadata: candidate.rawMetadata });
+  const isNsfw = detectNsfwSignal({ namespace: candidate.namespace, url: effectiveUrl, html, rawMetadata: candidate.rawMetadata });
   return { ...candidate, isNsfw };
 }
