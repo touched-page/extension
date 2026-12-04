@@ -1,4 +1,4 @@
-export const ADULT_SOURCE_NAMESPACES = ['erogamescape', 'fanza', 'getchu', 'dlsite'] as const;
+export const ADULT_SOURCE_NAMESPACES = ['erogamescape', 'fanza', 'getchu', 'dlsite', 'novel18'] as const;
 export type AdultSourceNamespace = (typeof ADULT_SOURCE_NAMESPACES)[number];
 
 const ADULT_SOURCE_NAMESPACE_SET: ReadonlySet<string> = new Set(ADULT_SOURCE_NAMESPACES);
