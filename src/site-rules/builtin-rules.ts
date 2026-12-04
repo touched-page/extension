@@ -16,10 +16,12 @@ export const builtinRules: SiteRule[] = [
     yearSelector: '.year, #info',
     creatorSelector: '#info a[rel="v:directedBy"], #info .attrs, #info a[href*="/author/"], #info span a',
   }),
-  rule('douban-mobile-subject', 'douban', '^https?://m\\.douban\\.com/(book|movie|music)/subject/([0-9]+)(?:/|[?#]|$)', '$2', 'https://$1.douban.com/subject/$2/', 'book', {
+  rule('douban-mobile-subject', 'douban', '^https?://(?:(?:www|m)\\.)?douban\\.com/(book|movie|music)/subject/([0-9]+)(?:/|[?#]|$)', '$2', 'https://$1.douban.com/subject/$2/', 'book', {
     categoryByCaptureGroup: { '$1': { book: 'book', movie: 'screen', music: 'audio' } },
-    titleSelector: 'h1, .sub-title, title',
-    coverSelector: '.sub-cover img@src, meta[property="og:image"]@content',
+    titleSelector: 'h1 span[property="v:itemreviewed"], h1 span, h1, .sub-title, title',
+    coverSelector: '#mainpic img@src, .sub-cover img@src, meta[property="og:image"]@content',
+    yearSelector: '.year, #info',
+    creatorSelector: '#info a[rel="v:directedBy"], #info .attrs, #info a[href*="/author/"], #info span a',
   }),
   rule('douban-game', 'douban', '^https?://(?:(?:www|m)\\.)?douban\\.com/game/([0-9]+)(?:/|[?#]|$)', '$1', 'https://www.douban.com/game/$1/', 'game', {
     titleSelector: '#content h1, h1, title',
