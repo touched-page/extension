@@ -2,7 +2,7 @@
   "name": "@touched/extension",
   "version": "0.1.0",
   "license": "AGPL-3.0-only",
-  "description": "Browser extension (MV3) & official 12-site declarative capture rules for touched.page",
+  "description": "Optional Chrome and Edge extension to save, rate, and link works to touched.page in one click while browsing",
   "type": "module",
   "packageManager": "pnpm@10.6.5",
   "engines": {

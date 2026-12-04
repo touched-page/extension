@@ -1,5 +1,5 @@
 name: Site Rule Request
-description: Request or propose a declarative site-rules/v1 capture rule for a new media website
+description: Request or propose a site capture rule for a new media website
 title: "[Site Rule]: "
 labels: ["site-rule"]
 body:
@@ -33,4 +33,4 @@ body:
     id: notes
     attributes:
       label: Selectors, JSON-LD, or ID pattern notes (optional)
-      description: Any helpful CSS selectors, URL ID regex, or multilingual title hints.
+      description: Any helpful CSS selectors, URL ID pattern, or multilingual title hints.
