@@ -43,7 +43,7 @@ function makeRegistryFixture() {
         sites: ['AniList', 'Kitsu'],
         categories: ['video', 'book'],
         tags: ['anime', 'community'],
-        license: 'MIT',
+        license: 'Apache-2.0',
         version: '0.9.0',
       },
       {
@@ -56,7 +56,7 @@ function makeRegistryFixture() {
         sites: ['Letterboxd', 'MyAnimeList', 'Goodreads', 'TMDB'],
         categories: ['game', 'book', 'video', 'music'],
         tags: ['official', 'starter'],
-        license: 'MIT',
+        license: 'AGPL-3.0-only',
         version: STARTER_RULE_PACK.version,
       },
     ],

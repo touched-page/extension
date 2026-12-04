@@ -204,7 +204,7 @@ export function buildFallbackStorePack(pack: RulePack, packUrl: string): RuleSto
     sites: sites.length > 0 ? sites : [pack.id],
     categories: categories.length > 0 ? categories : ['other'],
     tags: ['official', 'starter'],
-    license: 'MIT',
+    license: 'AGPL-3.0-only',
     version: pack.version,
     isOfficial: true,
   };
