@@ -1,10 +1,13 @@
 import { createSettingsStore, type StorageAdapter } from './storage';
 import { ApiRequestError, createBackgroundClient } from './background-client';
+import { fetchLocalImageDataUrl, isAllowedBridgeSender, isSafeRemoteImageUrl } from './image-bridge';
 import { createRulePacksStore, RulePackError } from './rule-packs-storage';
 import { fetchRuleStoreCatalog } from './rule-store';
 
 export interface MessageSender {
   url?: string;
+  origin?: string;
+  frameId?: number;
   tab?: { id?: number; url?: string };
 }
 export interface ExtensionBrowser {
@@ -81,6 +84,23 @@ export function installBackground(api: ExtensionBrowser, fetcher: typeof fetch =
         return declarativeRules.length ? { customSiteRules, declarativeRules } : { customSiteRules };
       }
       if (message?.type === 'PAGE_DETECTED') return { ok: true };
+      if (message?.type === 'CHECK_IMAGE_BRIDGE_ORIGIN') {
+        return { allowed: isAllowedBridgeSender(sender) };
+      }
+      if (message?.type === 'FETCH_LOCAL_IMAGE') {
+        if (!isAllowedBridgeSender(sender)) throw new Error('Untrusted bridge sender');
+        const targetUrl = typeof message.url === 'string' ? message.url : '';
+        if (!isSafeRemoteImageUrl(targetUrl)) return { ok: false, error: 'Invalid or blocked image URL' };
+        if (api.permissions?.contains) {
+          const originPattern = `${new URL(targetUrl.trim()).origin}/*`;
+          const granted = await api.permissions.contains({ origins: [originPattern] }).catch(err => {
+            void err;
+            return false;
+          });
+          if (!granted) return { ok: false, error: 'Host permission not granted for image CDN' };
+        }
+        return fetchLocalImageDataUrl(targetUrl, fetcher);
+      }
       if (!trusted) throw new Error('Untrusted sender');
       switch (message?.type) {
         case 'GET_RULE_PACKS':

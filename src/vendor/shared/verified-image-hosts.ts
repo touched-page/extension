@@ -1,4 +1,3 @@
-import { matchesHostPattern } from './verified-sources.ts';
 import { normalizeKnownHdCoverUrl } from './media-policy.ts';
 
 export const VERIFIED_IMAGE_HOSTS: readonly string[] = Object.freeze([
@@ -165,11 +164,45 @@ export const VERIFIED_IMAGE_HOSTS: readonly string[] = Object.freeze([
   '*.neodb.social',
 ]);
 
+const VERIFIED_IMAGE_EXACT_HOSTS = new Set<string>();
+const VERIFIED_IMAGE_WILDCARD_BASES = new Set<string>();
+
+for (const rawPattern of VERIFIED_IMAGE_HOSTS) {
+  const pattern = rawPattern.trim().toLowerCase();
+  if (!pattern) continue;
+  if (pattern.startsWith('*.')) {
+    const base = pattern.slice(2);
+    if (base) VERIFIED_IMAGE_WILDCARD_BASES.add(base);
+  } else {
+    VERIFIED_IMAGE_EXACT_HOSTS.add(pattern);
+  }
+}
+
+let maxWildcardBaseDots = 0;
+for (const base of VERIFIED_IMAGE_WILDCARD_BASES) {
+  const dots = base.split('.').length - 1;
+  if (dots > maxWildcardBaseDots) maxWildcardBaseDots = dots;
+}
+
 function isIpOrLocalHostname(host: string): boolean {
-  if (!host || host === 'localhost' || host.endsWith('.localhost')) return true;
+  if (!host || host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local')) return true;
   if (host.startsWith('[') || host.includes(':')) return true;
   if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(host)) return true;
   if (/^(?:\d+|0x[0-9a-f]+)$/i.test(host)) return true;
+  return false;
+}
+
+export function isVerifiedImageHost(hostname?: string | null): boolean {
+  const host = (hostname ?? '').trim().toLowerCase().replace(/\.$/, '');
+  if (!host || host.length > 255 || !host.includes('.') || isIpOrLocalHostname(host)) return false;
+  if (VERIFIED_IMAGE_EXACT_HOSTS.has(host)) return true;
+  let pos = host.length;
+  for (let i = 0; i <= maxWildcardBaseDots; i++) {
+    const dot = host.lastIndexOf('.', pos - 1);
+    if (dot <= 0) break;
+    if (VERIFIED_IMAGE_WILDCARD_BASES.has(host.slice(dot + 1))) return true;
+    pos = dot;
+  }
   return false;
 }
 
@@ -185,9 +218,7 @@ export function isVerifiedImageHostUrl(rawUrl?: string | null): boolean {
   }
   if (parsed.protocol !== 'https:') return false;
   if (parsed.username || parsed.password) return false;
-  const host = parsed.hostname.toLowerCase().replace(/\.$/, '');
-  if (!host || !host.includes('.') || isIpOrLocalHostname(host)) return false;
-  return VERIFIED_IMAGE_HOSTS.some(pattern => matchesHostPattern(host, pattern));
+  return isVerifiedImageHost(parsed.hostname);
 }
 
 export function sanitizeGlobalCoverUrl(rawUrl?: string | null): string | undefined {

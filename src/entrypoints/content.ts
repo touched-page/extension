@@ -1,11 +1,12 @@
 import { detectActiveDocument, testActiveDocument } from '../content-detector';
+import { installPageImageBridge } from '../image-bridge';
 import { extensionBrowser } from '../runtime';
 
 export default {
   matches: ['http://*/*', 'https://*/*'],
   main() {
     const api = extensionBrowser();
-    // Only extension runtime messaging; no window/postMessage/DOM bridge.
+    // Extension runtime messaging plus top-frame exact-origin image bridge (no storage/DOM writes).
     const messenger = { async sendMessage(message: unknown) {
       const result = await api.runtime.sendMessage(message) as { data?: unknown; error?: string };
       if (result.error) throw new Error('Detection unavailable');
@@ -17,5 +18,6 @@ export default {
       void detect(document, messenger).then(respond, () => respond(null));
       return true;
     });
+    installPageImageBridge(api);
   },
 };

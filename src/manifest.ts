@@ -1,5 +1,15 @@
 export const DEFAULT_SERVER_URL = 'https://touched.page';
 
+export const CURATED_BRIDGE_CDN_HOST_PERMISSIONS = [
+  'https://t.vndb.org/*',
+  'https://pics.dmm.co.jp/*',
+  'https://img.dlsite.jp/*',
+  'https://*.dlsite.com/*',
+  'https://*.getchu.com/*',
+  'https://*.2dfan.com/*',
+  'https://*.2dfan.org/*',
+] as const;
+
 export const SUPPORTED_SITE_HOST_PERMISSIONS = [
   'https://store.steampowered.com/*',
   'https://bgm.tv/*',
@@ -15,6 +25,7 @@ export const SUPPORTED_SITE_HOST_PERMISSIONS = [
   'https://erogamescape.dyndns.org/*',
   'http://erogamescape.dyndns.org/*',
   'https://erogamescape.org/*',
+  ...CURATED_BRIDGE_CDN_HOST_PERMISSIONS,
 ] as const;
 
 export const DEFAULT_HOST_PERMISSIONS = [
