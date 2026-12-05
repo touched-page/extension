@@ -291,6 +291,7 @@ export function resolveSourcePlatformLabel(
   }
   if (ns === 'rym' || ns === 'rateyourmusic' || hostMatchesDomain(host, 'rateyourmusic.com')) return 'RateYourMusic';
   if (ns === 'musicbrainz' || hostMatchesDomain(host, 'musicbrainz.org')) return 'MusicBrainz';
+  if (ns === 'neodb' || hostMatchesDomain(host, 'neodb.social')) return 'NeoDB';
   return source.label?.trim() || host || undefined;
 }
 

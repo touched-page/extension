@@ -33,7 +33,7 @@
 
 ## 支持的站点与自定义规则
 
-扩展内置支持 Steam、豆瓣、Bangumi、VNDB、ErogameScape、DLsite 以及通用网页信息；官方入门规则包（[`rules/starter.json`](./rules/starter.json)）额外支持 Letterboxd、MyAnimeList、Goodreads、HowLongToBeat、TapTap、IGDB、起点中文网、TMDB、哔哩哔哩番剧、微信读书、RateYourMusic 与 MusicBrainz。
+扩展内置支持 Steam、豆瓣、Bangumi、VNDB、ErogameScape、DLsite 以及通用网页信息；官方入门规则包（[`rules/starter.json`](./rules/starter.json)）额外支持 NeoDB、Letterboxd、MyAnimeList、Goodreads、HowLongToBeat、TapTap、IGDB、起点中文网、TMDB、哔哩哔哩番剧、微信读书、RateYourMusic 与 MusicBrainz。
 
 想补充其他站点，可在 **[在线规则校验器](https://touched-page.github.io/zh/guide/extension#%E5%9C%A8%E7%BA%BF%E8%A7%84%E5%88%99%E5%8C%85%E6%A0%A1%E9%AA%8C%E4%B8%8E-url-%E6%B5%8B%E8%AF%95%E5%99%A8)** 里测试 JSON 规则后向 [`touched-page/extension-store`](https://github.com/touched-page/extension-store) 提交 PR。
 

@@ -162,7 +162,7 @@
 
 官方扩展内建「社区规则商店」，默认拉取 **[`touched-page/extension-store`](https://github.com/touched-page/extension-store)** 的索引文件（`https://raw.githubusercontent.com/touched-page/extension-store/main/registry.json`），当 GitHub 不可达时自动回退到当前节点的 `GET /api/extension/rules/starter.json`（无需登录，返回 `Access-Control-Allow-Origin: *` 和 `Cache-Control: public, max-age=300`）。
 
-官方入门包源码与静态文件维护在 **[`touched-page/extension`](https://github.com/touched-page/extension)**（`https://raw.githubusercontent.com/touched-page/extension/main/rules/starter.json`，当前版本 `1.2.0`，包含 14 条规则，覆盖 12 个跨媒介站点：Letterboxd、MyAnimeList（动画和漫画）、Goodreads、HowLongToBeat、TapTap、IGDB、起点中文网、TMDB（电影和剧集）、哔哩哔哩番剧、微信读书、RateYourMusic、MusicBrainz，每条规则均含声明式 `badge` 定义）。
+官方入门包源码与静态文件维护在 **[`touched-page/extension`](https://github.com/touched-page/extension)**（`https://raw.githubusercontent.com/touched-page/extension/main/rules/starter.json`，当前版本 `1.3.0`，包含 20 条规则，覆盖 13 个跨媒介站点：NeoDB（书/影/剧/游/音乐/播客）、Letterboxd、MyAnimeList（动画和漫画）、Goodreads、HowLongToBeat、TapTap、IGDB、起点中文网、TMDB（电影和剧集）、哔哩哔哩番剧、微信读书、RateYourMusic、MusicBrainz，每条规则均含声明式 `badge` 定义）。
 
 1. 将符合 `touched.page/site-rules/v1` 的规则包 JSON 提交到公开 GitHub 仓库（或发布为 GitHub Gist），复制 `raw.githubusercontent.com` 或 `gist.githubusercontent.com` 上的 HTTPS Raw 链接。
 2. 如希望让所有用户在扩展内一键安装，可向 **[`touched-page/extension-store`](https://github.com/touched-page/extension-store)** 提交 Pull Request，将规则包条目加入 `registry.json`（CI 会自动拉取并校验规则包安全限制）。

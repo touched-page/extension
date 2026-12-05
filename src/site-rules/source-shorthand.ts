@@ -137,6 +137,28 @@ const KNOWN_PATTERNS: Array<{
       };
     },
   },
+  {
+    pattern: /^neodb:(book|movie|tv\/season|tv|game|album|podcast|performance\/production|performance)[/:]([A-Za-z0-9_-]{8,64})$/i,
+    parse: (m) => {
+      const kind = m[1].toLowerCase();
+      const id = `${kind}/${m[2]}`;
+      const category: WorkCategory = kind === 'book' ? 'book'
+        : kind === 'game' ? 'game'
+          : (kind === 'album' || kind === 'podcast') ? 'audio' : 'screen';
+      const subtype = kind === 'movie' ? 'movie'
+        : kind.startsWith('tv') ? 'tv'
+          : kind === 'album' ? 'album'
+            : kind === 'podcast' ? 'podcast'
+              : kind.startsWith('performance') ? 'performance' : undefined;
+      return {
+        namespace: 'neodb',
+        externalId: id,
+        canonicalUrl: `https://neodb.social/${id}`,
+        category,
+        ...(subtype ? { subtype } : {}),
+      };
+    },
+  },
 ];
 
 function safeDecodeAlias(raw: string): string {

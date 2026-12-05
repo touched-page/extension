@@ -2,10 +2,572 @@
   "protocol": "touched.page/site-rules/v1",
   "id": "touched-community-starter",
   "name": "Touched Community Starter",
-  "description": "Curated capture rules for Letterboxd, MyAnimeList, Goodreads, HowLongToBeat, TapTap, IGDB, Qidian, TMDB, Bilibili Bangumi, WeRead, RateYourMusic, and MusicBrainz.",
-  "version": "1.2.0",
+  "description": "Curated capture rules for NeoDB, Letterboxd, MyAnimeList, Goodreads, HowLongToBeat, TapTap, IGDB, Qidian, TMDB, Bilibili Bangumi, WeRead, RateYourMusic, and MusicBrainz.",
+  "version": "1.3.0",
   "author": "touched.page",
   "rules": [
+    {
+      "id": "neodb-book",
+      "name": "NeoDB Book",
+      "namespace": "neodb",
+      "hosts": [
+        "neodb.social",
+        "www.neodb.social"
+      ],
+      "pathPattern": "^/book/([A-Za-z0-9_-]{8,64})(?:/|$)",
+      "category": "book",
+      "subtype": "book",
+      "canonicalUrlTemplate": "https://neodb.social/{id}",
+      "badge": {
+        "label": "NDB",
+        "bg": "#083B66",
+        "fg": "#FFFFFF",
+        "icon": "globe"
+      },
+      "externalId": {
+        "from": "path",
+        "pattern": "^/(book/[A-Za-z0-9_-]{8,64})(?:/|$)",
+        "group": 1
+      },
+      "extract": {
+        "title": [
+          {
+            "selector": "meta[property=\"og:title\"]",
+            "attr": "content"
+          },
+          {
+            "selector": "#item-title h1"
+          },
+          {
+            "selector": "h1"
+          },
+          {
+            "selector": "title"
+          }
+        ],
+        "localizedTitles": [
+          {
+            "selector": "#item-metadata div",
+            "regex": "^other title:\\s*(.+)"
+          },
+          {
+            "jsonLdPath": "alternateName"
+          }
+        ],
+        "cover": [
+          {
+            "selector": "#item-cover img",
+            "attr": "src"
+          },
+          {
+            "selector": "meta[property=\"og:image\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "image.url"
+          },
+          {
+            "jsonLdPath": "image.contentUrl"
+          },
+          {
+            "jsonLdPath": "image"
+          }
+        ],
+        "creator": [
+          {
+            "selector": "meta[property=\"og:book:author\"]",
+            "attr": "content"
+          },
+          {
+            "selector": "#item-metadata div",
+            "regex": "^author:\\s*(.+)"
+          },
+          {
+            "jsonLdPath": "author.name"
+          }
+        ],
+        "releaseYear": [
+          {
+            "selector": "#item-title h1 small"
+          },
+          {
+            "selector": "#item-metadata div",
+            "regex": "^(?:publication|release) date:\\s*(.+)"
+          },
+          {
+            "jsonLdPath": "datePublished"
+          },
+          {
+            "jsonLdPath": "releaseDate"
+          }
+        ]
+      }
+    },
+    {
+      "id": "neodb-movie",
+      "name": "NeoDB Movie",
+      "namespace": "neodb",
+      "hosts": [
+        "neodb.social",
+        "www.neodb.social"
+      ],
+      "pathPattern": "^/movie/([A-Za-z0-9_-]{8,64})(?:/|$)",
+      "category": "video",
+      "subtype": "movie",
+      "canonicalUrlTemplate": "https://neodb.social/{id}",
+      "badge": {
+        "label": "NDB",
+        "bg": "#083B66",
+        "fg": "#FFFFFF",
+        "icon": "globe"
+      },
+      "externalId": {
+        "from": "path",
+        "pattern": "^/(movie/[A-Za-z0-9_-]{8,64})(?:/|$)",
+        "group": 1
+      },
+      "extract": {
+        "title": [
+          {
+            "selector": "meta[property=\"og:title\"]",
+            "attr": "content"
+          },
+          {
+            "selector": "#item-title h1"
+          },
+          {
+            "selector": "h1"
+          },
+          {
+            "selector": "title"
+          }
+        ],
+        "localizedTitles": [
+          {
+            "selector": "#item-metadata div",
+            "regex": "^other title:\\s*(.+)"
+          },
+          {
+            "jsonLdPath": "alternateName"
+          }
+        ],
+        "cover": [
+          {
+            "selector": "#item-cover img",
+            "attr": "src"
+          },
+          {
+            "selector": "meta[property=\"og:image\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "image.url"
+          },
+          {
+            "jsonLdPath": "image.contentUrl"
+          },
+          {
+            "jsonLdPath": "image"
+          }
+        ],
+        "creator": [
+          {
+            "selector": "#item-metadata div",
+            "regex": "^director:\\s*(.+)"
+          },
+          {
+            "jsonLdPath": "director.name"
+          }
+        ],
+        "releaseYear": [
+          {
+            "selector": "#item-title h1 small"
+          },
+          {
+            "selector": "#item-metadata div",
+            "regex": "^(?:publication|release) date:\\s*(.+)"
+          },
+          {
+            "jsonLdPath": "datePublished"
+          },
+          {
+            "jsonLdPath": "releaseDate"
+          }
+        ]
+      }
+    },
+    {
+      "id": "neodb-tv",
+      "name": "NeoDB TV",
+      "namespace": "neodb",
+      "hosts": [
+        "neodb.social",
+        "www.neodb.social"
+      ],
+      "pathPattern": "^/tv/(?:season/)?([A-Za-z0-9_-]{8,64})(?:/|$)",
+      "category": "video",
+      "subtype": "tv",
+      "canonicalUrlTemplate": "https://neodb.social/{id}",
+      "badge": {
+        "label": "NDB",
+        "bg": "#083B66",
+        "fg": "#FFFFFF",
+        "icon": "globe"
+      },
+      "externalId": {
+        "from": "path",
+        "pattern": "^/(tv/(?:season/)?[A-Za-z0-9_-]{8,64})(?:/|$)",
+        "group": 1
+      },
+      "extract": {
+        "title": [
+          {
+            "selector": "meta[property=\"og:title\"]",
+            "attr": "content"
+          },
+          {
+            "selector": "#item-title h1"
+          },
+          {
+            "selector": "h1"
+          },
+          {
+            "selector": "title"
+          }
+        ],
+        "localizedTitles": [
+          {
+            "selector": "#item-metadata div",
+            "regex": "^other title:\\s*(.+)"
+          },
+          {
+            "jsonLdPath": "alternateName"
+          }
+        ],
+        "cover": [
+          {
+            "selector": "#item-cover img",
+            "attr": "src"
+          },
+          {
+            "selector": "meta[property=\"og:image\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "image.url"
+          },
+          {
+            "jsonLdPath": "image.contentUrl"
+          },
+          {
+            "jsonLdPath": "image"
+          }
+        ],
+        "creator": [
+          {
+            "selector": "#item-metadata div",
+            "regex": "^director:\\s*(.+)"
+          },
+          {
+            "jsonLdPath": "director.name"
+          }
+        ],
+        "releaseYear": [
+          {
+            "selector": "#item-title h1 small"
+          },
+          {
+            "selector": "#item-metadata div",
+            "regex": "^(?:publication|release) date:\\s*(.+)"
+          },
+          {
+            "jsonLdPath": "datePublished"
+          },
+          {
+            "jsonLdPath": "releaseDate"
+          }
+        ]
+      }
+    },
+    {
+      "id": "neodb-game",
+      "name": "NeoDB Game",
+      "namespace": "neodb",
+      "hosts": [
+        "neodb.social",
+        "www.neodb.social"
+      ],
+      "pathPattern": "^/game/([A-Za-z0-9_-]{8,64})(?:/|$)",
+      "category": "game",
+      "canonicalUrlTemplate": "https://neodb.social/{id}",
+      "badge": {
+        "label": "NDB",
+        "bg": "#083B66",
+        "fg": "#FFFFFF",
+        "icon": "globe"
+      },
+      "externalId": {
+        "from": "path",
+        "pattern": "^/(game/[A-Za-z0-9_-]{8,64})(?:/|$)",
+        "group": 1
+      },
+      "extract": {
+        "title": [
+          {
+            "selector": "meta[property=\"og:title\"]",
+            "attr": "content"
+          },
+          {
+            "selector": "#item-title h1"
+          },
+          {
+            "selector": "h1"
+          },
+          {
+            "selector": "title"
+          }
+        ],
+        "localizedTitles": [
+          {
+            "selector": "#item-metadata div",
+            "regex": "^other title:\\s*(.+)"
+          },
+          {
+            "jsonLdPath": "alternateName"
+          }
+        ],
+        "cover": [
+          {
+            "selector": "#item-cover img",
+            "attr": "src"
+          },
+          {
+            "selector": "meta[property=\"og:image\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "image.url"
+          },
+          {
+            "jsonLdPath": "image.contentUrl"
+          },
+          {
+            "jsonLdPath": "image"
+          }
+        ],
+        "creator": [
+          {
+            "selector": "#item-metadata div",
+            "regex": "^developer:\\s*(.+)"
+          },
+          {
+            "selector": "#item-metadata div",
+            "regex": "^publisher:\\s*(.+)"
+          }
+        ],
+        "releaseYear": [
+          {
+            "selector": "#item-title h1 small"
+          },
+          {
+            "selector": "#item-metadata div",
+            "regex": "^(?:publication|release) date:\\s*(.+)"
+          },
+          {
+            "jsonLdPath": "datePublished"
+          },
+          {
+            "jsonLdPath": "releaseDate"
+          }
+        ]
+      }
+    },
+    {
+      "id": "neodb-album",
+      "name": "NeoDB Album",
+      "namespace": "neodb",
+      "hosts": [
+        "neodb.social",
+        "www.neodb.social"
+      ],
+      "pathPattern": "^/album/([A-Za-z0-9_-]{8,64})(?:/|$)",
+      "category": "music",
+      "subtype": "album",
+      "canonicalUrlTemplate": "https://neodb.social/{id}",
+      "badge": {
+        "label": "NDB",
+        "bg": "#083B66",
+        "fg": "#FFFFFF",
+        "icon": "globe"
+      },
+      "externalId": {
+        "from": "path",
+        "pattern": "^/(album/[A-Za-z0-9_-]{8,64})(?:/|$)",
+        "group": 1
+      },
+      "extract": {
+        "title": [
+          {
+            "selector": "meta[property=\"og:title\"]",
+            "attr": "content"
+          },
+          {
+            "selector": "#item-title h1"
+          },
+          {
+            "selector": "h1"
+          },
+          {
+            "selector": "title"
+          }
+        ],
+        "localizedTitles": [
+          {
+            "selector": "#item-metadata div",
+            "regex": "^other title:\\s*(.+)"
+          },
+          {
+            "jsonLdPath": "alternateName"
+          }
+        ],
+        "cover": [
+          {
+            "selector": "#item-cover img",
+            "attr": "src"
+          },
+          {
+            "selector": "meta[property=\"og:image\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "image.url"
+          },
+          {
+            "jsonLdPath": "image.contentUrl"
+          },
+          {
+            "jsonLdPath": "image"
+          }
+        ],
+        "creator": [
+          {
+            "selector": "#item-metadata div",
+            "regex": "^artist:\\s*(.+)"
+          },
+          {
+            "jsonLdPath": "byArtist.name"
+          }
+        ],
+        "releaseYear": [
+          {
+            "selector": "#item-title h1 small"
+          },
+          {
+            "selector": "#item-metadata div",
+            "regex": "^(?:publication|release) date:\\s*(.+)"
+          },
+          {
+            "jsonLdPath": "datePublished"
+          },
+          {
+            "jsonLdPath": "releaseDate"
+          }
+        ]
+      }
+    },
+    {
+      "id": "neodb-podcast",
+      "name": "NeoDB Podcast",
+      "namespace": "neodb",
+      "hosts": [
+        "neodb.social",
+        "www.neodb.social"
+      ],
+      "pathPattern": "^/podcast/([A-Za-z0-9_-]{8,64})(?:/|$)",
+      "category": "music",
+      "subtype": "podcast",
+      "canonicalUrlTemplate": "https://neodb.social/{id}",
+      "badge": {
+        "label": "NDB",
+        "bg": "#083B66",
+        "fg": "#FFFFFF",
+        "icon": "globe"
+      },
+      "externalId": {
+        "from": "path",
+        "pattern": "^/(podcast/[A-Za-z0-9_-]{8,64})(?:/|$)",
+        "group": 1
+      },
+      "extract": {
+        "title": [
+          {
+            "selector": "meta[property=\"og:title\"]",
+            "attr": "content"
+          },
+          {
+            "selector": "#item-title h1"
+          },
+          {
+            "selector": "h1"
+          },
+          {
+            "selector": "title"
+          }
+        ],
+        "localizedTitles": [
+          {
+            "selector": "#item-metadata div",
+            "regex": "^other title:\\s*(.+)"
+          },
+          {
+            "jsonLdPath": "alternateName"
+          }
+        ],
+        "cover": [
+          {
+            "selector": "#item-cover img",
+            "attr": "src"
+          },
+          {
+            "selector": "meta[property=\"og:image\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "image.url"
+          },
+          {
+            "jsonLdPath": "image.contentUrl"
+          },
+          {
+            "jsonLdPath": "image"
+          }
+        ],
+        "creator": [
+          {
+            "selector": "#item-metadata div",
+            "regex": "^host:\\s*(.+)"
+          },
+          {
+            "jsonLdPath": "author.name"
+          }
+        ],
+        "releaseYear": [
+          {
+            "selector": "#item-title h1 small"
+          },
+          {
+            "selector": "#item-metadata div",
+            "regex": "^(?:publication|release) date:\\s*(.+)"
+          },
+          {
+            "jsonLdPath": "datePublished"
+          },
+          {
+            "jsonLdPath": "releaseDate"
+          }
+        ]
+      }
+    },
     {
       "id": "letterboxd-film",
       "name": "Letterboxd Film",

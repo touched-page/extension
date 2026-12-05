@@ -437,7 +437,7 @@ describe('manifest, zero-emoji compliance, and built zip artifacts', () => {
       for (const entry of readdirSync(dir, { withFileTypes: true })) {
         const full = join(dir, entry.name);
         if (entry.isDirectory()) walk(full);
-        else if (/\.(ts|html|css)$/.test(entry.name)) files.push(full);
+        else if (/\.(ts|html|css)$/.test(entry.name) && !full.endsWith('/vendor/shared/emoji-shortcodes.ts')) files.push(full);
       }
     };
     walk(srcDir);

@@ -15,15 +15,96 @@ const dates = (...steps: ExtractorStep[]): ExtractorStep[] => [...steps, ld('dat
 const alias = ld('alternateName');
 const malJapanese: ExtractorStep = { selector: '.spaceit_pad', regex: '^Japanese:\\s*(.+)' };
 const malEnglish: ExtractorStep = { selector: '.spaceit_pad', regex: '^English:\\s*(.+)' };
+const NEODB_BADGE = { label: 'NDB', bg: '#083B66', fg: '#FFFFFF', icon: 'globe' as const };
+const neodbRule = (
+  id: string,
+  name: string,
+  pathPattern: string,
+  extPattern: string,
+  category: 'game' | 'book' | 'video' | 'music',
+  creator: ExtractorStep[],
+  subtype?: string,
+) => ({
+  id,
+  name,
+  namespace: 'neodb',
+  hosts: ['neodb.social', 'www.neodb.social'],
+  pathPattern,
+  category,
+  ...(subtype ? { subtype } : {}),
+  badge: NEODB_BADGE,
+  externalId: { from: 'path' as const, pattern: extPattern, group: 1 },
+  canonicalUrlTemplate: 'https://neodb.social/{id}',
+  extract: {
+    title: [og('title'), dom('#item-title h1'), dom('h1'), dom('title')],
+    cover: covers(dom('#item-cover img', 'src')),
+    creator,
+    releaseYear: dates(dom('#item-title h1 small'), { selector: '#item-metadata div', regex: '^(?:publication|release) date:\\s*(.+)' }),
+    localizedTitles: [{ selector: '#item-metadata div', regex: '^other title:\\s*(.+)' }, alias],
+  },
+});
 
 export const STARTER_RULE_PACK: RulePack = RulePackSchema.parse({
   protocol: DECLARATIVE_RULE_PACK_PROTOCOL,
   id: STARTER_RULE_PACK_ID,
   name: 'Touched Community Starter',
-  description: 'Curated capture rules for Letterboxd, MyAnimeList, Goodreads, HowLongToBeat, TapTap, IGDB, Qidian, TMDB, Bilibili Bangumi, WeRead, RateYourMusic, and MusicBrainz.',
-  version: '1.2.0',
+  description: 'Curated capture rules for NeoDB, Letterboxd, MyAnimeList, Goodreads, HowLongToBeat, TapTap, IGDB, Qidian, TMDB, Bilibili Bangumi, WeRead, RateYourMusic, and MusicBrainz.',
+  version: '1.3.0',
   author: 'touched.page',
   rules: [
+    neodbRule(
+      'neodb-book',
+      'NeoDB Book',
+      '^/book/([A-Za-z0-9_-]{8,64})(?:/|$)',
+      '^/(book/[A-Za-z0-9_-]{8,64})(?:/|$)',
+      'book',
+      [dom('meta[property="og:book:author"]', 'content'), { selector: '#item-metadata div', regex: '^author:\\s*(.+)' }, ld('author.name')],
+      'book',
+    ),
+    neodbRule(
+      'neodb-movie',
+      'NeoDB Movie',
+      '^/movie/([A-Za-z0-9_-]{8,64})(?:/|$)',
+      '^/(movie/[A-Za-z0-9_-]{8,64})(?:/|$)',
+      'video',
+      [{ selector: '#item-metadata div', regex: '^director:\\s*(.+)' }, ld('director.name')],
+      'movie',
+    ),
+    neodbRule(
+      'neodb-tv',
+      'NeoDB TV',
+      '^/tv/(?:season/)?([A-Za-z0-9_-]{8,64})(?:/|$)',
+      '^/(tv/(?:season/)?[A-Za-z0-9_-]{8,64})(?:/|$)',
+      'video',
+      [{ selector: '#item-metadata div', regex: '^director:\\s*(.+)' }, ld('director.name')],
+      'tv',
+    ),
+    neodbRule(
+      'neodb-game',
+      'NeoDB Game',
+      '^/game/([A-Za-z0-9_-]{8,64})(?:/|$)',
+      '^/(game/[A-Za-z0-9_-]{8,64})(?:/|$)',
+      'game',
+      [{ selector: '#item-metadata div', regex: '^developer:\\s*(.+)' }, { selector: '#item-metadata div', regex: '^publisher:\\s*(.+)' }],
+    ),
+    neodbRule(
+      'neodb-album',
+      'NeoDB Album',
+      '^/album/([A-Za-z0-9_-]{8,64})(?:/|$)',
+      '^/(album/[A-Za-z0-9_-]{8,64})(?:/|$)',
+      'music',
+      [{ selector: '#item-metadata div', regex: '^artist:\\s*(.+)' }, ld('byArtist.name')],
+      'album',
+    ),
+    neodbRule(
+      'neodb-podcast',
+      'NeoDB Podcast',
+      '^/podcast/([A-Za-z0-9_-]{8,64})(?:/|$)',
+      '^/(podcast/[A-Za-z0-9_-]{8,64})(?:/|$)',
+      'music',
+      [{ selector: '#item-metadata div', regex: '^host:\\s*(.+)' }, ld('author.name')],
+      'podcast',
+    ),
     {
       id: 'letterboxd-film',
       name: 'Letterboxd Film',
