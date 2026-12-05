@@ -40,9 +40,9 @@ const page = (body: string, head = '') => `<html><head>${head}</head><body>${bod
 describe('declarative rule pack validation', () => {
   it('accepts the starter pack as both an object and serialized JSON', () => {
     expect(STARTER_RULE_PACK.protocol).toBe('touched.page/site-rules/v1');
-    expect(STARTER_RULE_PACK.version).toBe('1.3.0');
-    expect(STARTER_RULE_PACK.rules).toHaveLength(20);
-    expect(new Set(STARTER_RULE_PACK.rules.map(rule => rule.namespace)).size).toBe(13);
+    expect(STARTER_RULE_PACK.version).toBe('1.4.0');
+    expect(STARTER_RULE_PACK.rules).toHaveLength(21);
+    expect(new Set(STARTER_RULE_PACK.rules.map(rule => rule.namespace)).size).toBe(14);
     expect(STARTER_RULE_PACK.rules.every(rule => Boolean(rule.badge))).toBe(true);
     const expected = { ok: true, pack: STARTER_RULE_PACK };
     expect(validateRulePack(STARTER_RULE_PACK)).toEqual(expected);

@@ -159,6 +159,18 @@ const KNOWN_PATTERNS: Array<{
       };
     },
   },
+  {
+    pattern: /^xbox:([A-Za-z0-9]{12})$/i,
+    parse: (m) => {
+      const id = m[1].toUpperCase();
+      return {
+        namespace: 'xbox',
+        externalId: id,
+        canonicalUrl: `https://www.xbox.com/games/store/_/${id}`,
+        category: 'game',
+      };
+    },
+  },
 ];
 
 function safeDecodeAlias(raw: string): string {

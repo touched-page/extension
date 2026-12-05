@@ -152,7 +152,8 @@ export function extractWithDeclarativeRules({ url, document, rules, fallback, js
     };
     const pathMatch = matchRegex(urlObj.pathname, rule.pathPattern, warn);
     if (!pathMatch) continue;
-    const externalId = extractId(rule, pathMatch, urlObj, document, warn);
+    const rawExternalId = extractId(rule, pathMatch, urlObj, document, warn);
+    const externalId = rule.namespace === 'xbox' ? rawExternalId.toUpperCase() : rawExternalId;
     if (!externalId) {
       warn('External ID could not be extracted');
       continue;

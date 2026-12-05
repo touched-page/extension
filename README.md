@@ -33,7 +33,7 @@ English | [简体中文](./README.zh-CN.md) | [Extension Guide](https://touched-
 
 ## Supported Sites & Custom Rules
 
-Built-in support covers Steam, Douban, Bangumi, VNDB, ErogameScape, DLsite, and standard Open Graph pages. The bundled starter pack ([`rules/starter.json`](./rules/starter.json)) adds NeoDB, Letterboxd, MyAnimeList, Goodreads, HowLongToBeat, TapTap, IGDB, Qidian, TMDB, Bilibili Bangumi, WeRead, RateYourMusic, and MusicBrainz.
+Built-in support covers Steam, Douban, Bangumi, VNDB, ErogameScape, DLsite, and standard Open Graph pages. The bundled starter pack ([`rules/starter.json`](./rules/starter.json)) adds Xbox, NeoDB, Letterboxd, MyAnimeList, Goodreads, HowLongToBeat, TapTap, IGDB, Qidian, TMDB, Bilibili Bangumi, WeRead, RateYourMusic, and MusicBrainz.
 
 To add another site, test a JSON rule in the **[Rule Pack Validator](https://touched-page.github.io/guide/extension#interactive-rule-pack-validator)** and submit a short pull request to [`touched-page/extension-store`](https://github.com/touched-page/extension-store).
 

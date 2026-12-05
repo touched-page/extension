@@ -2,10 +2,100 @@
   "protocol": "touched.page/site-rules/v1",
   "id": "touched-community-starter",
   "name": "Touched Community Starter",
-  "description": "Curated capture rules for NeoDB, Letterboxd, MyAnimeList, Goodreads, HowLongToBeat, TapTap, IGDB, Qidian, TMDB, Bilibili Bangumi, WeRead, RateYourMusic, and MusicBrainz.",
-  "version": "1.3.0",
+  "description": "Curated capture rules for Xbox, NeoDB, Letterboxd, MyAnimeList, Goodreads, HowLongToBeat, TapTap, IGDB, Qidian, TMDB, Bilibili Bangumi, WeRead, RateYourMusic, and MusicBrainz.",
+  "version": "1.4.0",
   "author": "touched.page",
   "rules": [
+    {
+      "id": "xbox-game",
+      "name": "Xbox Store Game",
+      "namespace": "xbox",
+      "hosts": [
+        "xbox.com",
+        "www.xbox.com"
+      ],
+      "pathPattern": "^/(?:[a-zA-Z-]{2,5}/)?games/store/[^/]+/([A-Za-z0-9]{12})(?:/|$)",
+      "category": "game",
+      "canonicalUrlTemplate": "https://www.xbox.com/games/store/_/{id}",
+      "badge": {
+        "label": "XB",
+        "bg": "#107C10",
+        "fg": "#FFFFFF",
+        "icon": "game"
+      },
+      "externalId": {
+        "from": "path",
+        "group": 1
+      },
+      "extract": {
+        "title": [
+          {
+            "selector": "h1"
+          },
+          {
+            "selector": "meta[property=\"og:title\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "name"
+          },
+          {
+            "selector": "title"
+          }
+        ],
+        "localizedTitles": [
+          {
+            "jsonLdPath": "alternateName"
+          }
+        ],
+        "cover": [
+          {
+            "selector": "img[src*=\"store-images.s-microsoft.com\"]",
+            "attr": "src"
+          },
+          {
+            "selector": "img[src*=\"xboxlive.com\"]",
+            "attr": "src"
+          },
+          {
+            "selector": "meta[property=\"og:image\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "image.url"
+          },
+          {
+            "jsonLdPath": "image.contentUrl"
+          },
+          {
+            "jsonLdPath": "image"
+          }
+        ],
+        "creator": [
+          {
+            "jsonLdPath": "author.name"
+          },
+          {
+            "jsonLdPath": "publisher.name"
+          },
+          {
+            "jsonLdPath": "creator.name"
+          }
+        ],
+        "releaseYear": [
+          {
+            "selector": "meta[property=\"og:release_date\"]",
+            "attr": "content"
+          },
+          {
+            "jsonLdPath": "datePublished"
+          },
+          {
+            "jsonLdPath": "releaseDate"
+          }
+        ]
+      }
+    },
     {
       "id": "neodb-book",
       "name": "NeoDB Book",

@@ -162,6 +162,12 @@ export const VERIFIED_IMAGE_HOSTS: readonly string[] = Object.freeze([
   // NeoDB
   'neodb.social',
   '*.neodb.social',
+  // Xbox / Microsoft Store
+  'store-images.s-microsoft.com',
+  'store-images.microsoft.com',
+  'images-eds-ssl.xboxlive.com',
+  'images-eds.xboxlive.com',
+  '*.xboxlive.com',
 ]);
 
 const VERIFIED_IMAGE_EXACT_HOSTS = new Set<string>();

@@ -130,7 +130,7 @@ describe('extension rule store parser & catalog', () => {
     ).rejects.toThrow(RulePackError);
   });
 
-  it('keeps static rules/starter.json byte-synchronized with STARTER_RULE_PACK (v1.3.0, 20 rules with badges)', () => {
+  it('keeps static rules/starter.json byte-synchronized with STARTER_RULE_PACK (v1.4.0, 21 rules with badges)', () => {
     const starterPath = join(EXT_ROOT, 'rules', 'starter.json');
     expect(existsSync(starterPath)).toBe(true);
     const raw = readFileSync(starterPath, 'utf8');
@@ -138,8 +138,8 @@ describe('extension rule store parser & catalog', () => {
     const validated = validateRulePackJson(raw);
     expect(validated.ok).toBe(true);
     if (validated.ok) {
-      expect(validated.pack.version).toBe('1.3.0');
-      expect(validated.pack.rules).toHaveLength(20);
+      expect(validated.pack.version).toBe('1.4.0');
+      expect(validated.pack.rules).toHaveLength(21);
       expect(validated.pack.rules.every(r => Boolean(r.badge))).toBe(true);
       expect(validated.pack).toEqual(STARTER_RULE_PACK);
     }
