@@ -20,4 +20,5 @@ export * from './popup-hub';
 export * from './popup-ui';
 export * from './runtime';
 export * from './image-bridge';
+export * from './text-bridge';
 export * from './site-rules/index.js';

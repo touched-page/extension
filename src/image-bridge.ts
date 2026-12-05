@@ -1,4 +1,10 @@
 import { CURATED_BRIDGE_CDN_HOST_PERMISSIONS } from './manifest';
+import {
+  decodePathCompletely,
+  isSafePublicTextUrl,
+  isValidDottedDomainHost,
+  type FetchLocalTextResult,
+} from './text-bridge';
 
 export const ALLOWED_BRIDGE_ORIGIN = 'https://touched.page';
 export const BRIDGE_VERSION = 1;
@@ -35,38 +41,10 @@ export function isAllowedBridgeSender(sender: BridgeSenderLike | undefined): boo
   } catch (error) { void error; return false; }
 }
 
-function isValidDottedDomainHost(hostname: string, rawHost?: string): boolean {
-  const host = hostname.trim().toLowerCase();
-  if (!host || !host.includes('.') || host.startsWith('.') || host.endsWith('.')) return false;
-  if (host.startsWith('[') || host.includes(':') || (rawHost && rawHost.trim().toLowerCase() !== host)) return false;
-  const labels = host.split('.');
-  if (labels.some(label => !label || !/^[a-z0-9-]+$/.test(label)) || /^\d+$/.test(labels[labels.length - 1])) return false;
-  return !/^(?:0x[0-9a-f]+|\d+)(?:\.(?:0x[0-9a-f]+|\d+)){0,3}$/i.test(host);
-}
-
 export function isAllowedBridgeCdnHost(hostname: string): boolean {
   if (!isValidDottedDomainHost(hostname)) return false;
   const host = hostname.trim().toLowerCase();
   return CURATED_CDN_PATTERNS.some(p => (p.startsWith('*.') ? host === p.slice(2) || host.endsWith(p.slice(1)) : host === p));
-}
-
-function decodePathCompletely(rawPath: string): string {
-  let cur = rawPath;
-  for (let i = 0; i < 4; i++) {
-    let next: string;
-    try { next = decodeURIComponent(cur); } catch (error) {
-      void error;
-      next = cur.replace(/%([0-9a-fA-F]{2})/g, (_, hex: string) => String.fromCharCode(Number.parseInt(hex, 16)));
-    }
-    if (next === cur) break;
-    cur = next;
-  }
-  const segments: string[] = [];
-  for (const part of cur.replace(/\\/g, '/').split('/')) {
-    if (part === '..') segments.pop();
-    else if (part && part !== '.') segments.push(part);
-  }
-  return `/${segments.join('/')}`;
 }
 
 function isBlockedProxyTarget(hostname: string, pathname: string): boolean {
@@ -183,6 +161,51 @@ export function installPageImageBridge(api: BridgeRuntimeLike, win: Window = win
     const requestId = msg.requestId;
     if (typeof requestId !== 'string' || !requestId || requestId.length > 128) return;
     if (msg.type === 'touched:bridge-ping') return void post({ type: 'touched:bridge-pong', requestId, version: BRIDGE_VERSION });
+    if (msg.type === 'touched:fetch-text') {
+      if (typeof msg.url !== 'string') return;
+      if (!isSafePublicTextUrl(msg.url)) {
+        return void post({ type: 'touched:fetch-text-result', requestId, ok: false, error: 'Invalid or blocked URL' });
+      }
+      const forward: Record<string, unknown> = { type: 'FETCH_LOCAL_TEXT', url: msg.url };
+      if (typeof msg.accept === 'string') forward.accept = msg.accept;
+      if (typeof msg.timeoutMs === 'number' && Number.isFinite(msg.timeoutMs)) forward.timeoutMs = msg.timeoutMs;
+      void api.runtime.sendMessage(forward).then(
+        res => {
+          const envelope = res as { data?: FetchLocalTextResult; error?: string } | undefined;
+          const payload = envelope?.data;
+          if (
+            payload &&
+            typeof payload === 'object' &&
+            payload.ok === true &&
+            typeof payload.status === 'number' &&
+            typeof payload.finalUrl === 'string' &&
+            typeof payload.contentType === 'string' &&
+            typeof payload.body === 'string'
+          ) {
+            post({
+              type: 'touched:fetch-text-result',
+              requestId,
+              ok: true,
+              status: payload.status,
+              finalUrl: payload.finalUrl,
+              contentType: payload.contentType,
+              body: payload.body,
+            });
+          } else {
+            const error =
+              (payload && !payload.ok && typeof payload.error === 'string' && payload.error) ||
+              envelope?.error ||
+              'Text fetch failed';
+            post({ type: 'touched:fetch-text-result', requestId, ok: false, error });
+          }
+        },
+        error => {
+          void error;
+          post({ type: 'touched:fetch-text-result', requestId, ok: false, error: 'Extension bridge unavailable' });
+        },
+      );
+      return;
+    }
     if (msg.type !== 'touched:fetch-image' || typeof msg.url !== 'string') return;
     if (!isSafeRemoteImageUrl(msg.url)) return void post({ type: 'touched:fetch-image-result', requestId, ok: false, error: 'Invalid or blocked image URL' });
     void api.runtime.sendMessage({ type: 'FETCH_LOCAL_IMAGE', url: msg.url }).then(

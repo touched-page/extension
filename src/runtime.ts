@@ -1,6 +1,7 @@
 import { createSettingsStore, type StorageAdapter } from './storage';
 import { ApiRequestError, createBackgroundClient } from './background-client';
 import { fetchLocalImageDataUrl, isAllowedBridgeSender, isSafeRemoteImageUrl } from './image-bridge';
+import { fetchLocalPublicText, isSafePublicTextUrl } from './text-bridge';
 import { createRulePacksStore, RulePackError } from './rule-packs-storage';
 import { fetchRuleStoreCatalog } from './rule-store';
 
@@ -100,6 +101,15 @@ export function installBackground(api: ExtensionBrowser, fetcher: typeof fetch =
           if (!granted) return { ok: false, error: 'Host permission not granted for image CDN' };
         }
         return fetchLocalImageDataUrl(targetUrl, fetcher);
+      }
+      if (message?.type === 'FETCH_LOCAL_TEXT') {
+        if (!isAllowedBridgeSender(sender)) throw new Error('Untrusted bridge sender');
+        const targetUrl = typeof message.url === 'string' ? message.url : '';
+        if (!isSafePublicTextUrl(targetUrl)) return { ok: false, error: 'Invalid or blocked URL' };
+        const accept = typeof message.accept === 'string' ? message.accept : undefined;
+        const timeoutMs =
+          typeof message.timeoutMs === 'number' && Number.isFinite(message.timeoutMs) ? message.timeoutMs : undefined;
+        return fetchLocalPublicText(targetUrl, { accept, timeoutMs }, fetcher);
       }
       if (!trusted) throw new Error('Untrusted sender');
       switch (message?.type) {
