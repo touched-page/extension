@@ -9,3 +9,5 @@ export * from './mirror-sources.ts';
 export * from './publish-unlock.ts';
 export * from './emoji-shortcodes.ts';
 export * from './stickers.ts';
+export * from './creator-sanitize.ts';
+export * from './work-equivalence.ts';

@@ -1,3 +1,4 @@
+import { sanitizeCreatorText } from '../vendor/shared/index.js';
 import { DeclarativeSiteRuleSchema, isSafeJsonLdPath, mapDeclarativeCategoryToWorkCategory, prepareSafeRegex, type DeclarativeSiteRule, type ExtractorStep } from './declarative-schema';
 import { detectLocaleForExtractedTitle, extractSupplementalTitles } from './title-extractor';
 import type { ExtractedWorkCandidate } from './types';
@@ -221,7 +222,8 @@ export function extractWithDeclarativeRules({ url, document, rules, fallback, js
       extractedCategory: mapDeclarativeCategoryToWorkCategory(rule.category),
       extractedSubtype: first('subtype', extract.subtype, value => value.slice(0, 60)) ?? rule.subtype,
       extractedCoverUrl: first('cover', extract.cover, value => httpUrl(value, canonicalUrl)?.href) ?? fallback.extractedCoverUrl,
-      creatorText: first('creator', extract.creator, same) ?? fallback.creatorText,
+      creatorText: first('creator', extract.creator, value => sanitizeCreatorText(value, 200))
+        ?? sanitizeCreatorText(fallback.creatorText, 200),
       releaseYear: first('releaseYear', extract.releaseYear, value => {
         const match = /\b(?:18|19|20|21)\d{2}\b/.exec(value);
         return match ? Number(match[0]) : undefined;

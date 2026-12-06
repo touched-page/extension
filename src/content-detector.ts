@@ -1,4 +1,4 @@
-import { validateRuleBadge, type DeclarativeRuleBadge } from './vendor/shared/index.js';
+import { sanitizeCreatorText, validateRuleBadge, type DeclarativeRuleBadge } from './vendor/shared/index.js';
 import {
   extractFromHtmlAndUrl,
   type DeclarativeSiteRule,
@@ -47,6 +47,9 @@ function sanitizeDetection(candidate: ExtractedWorkCandidate): PageDetectionResu
   const originalTitle = candidate.originalTitle ? clean(candidate.originalTitle).trim().slice(0, 300) || undefined : undefined;
   const localizedTitles = sanitizeLocalizedTitles(candidate.localizedTitles);
   const matchedRuleBadge = sanitizeRuleBadge(candidate.matchedRuleBadge);
+  const creatorText = candidate.creatorText
+    ? sanitizeCreatorText(clean(candidate.creatorText), 200)
+    : undefined;
   // Explicit allowlist: no arbitrary metadata/HTML or settings may cross this boundary.
   const work: PageDetectionResult['work'] = {
     namespace: clean(candidate.namespace), externalId: clean(candidate.externalId),
@@ -57,7 +60,7 @@ function sanitizeDetection(candidate: ExtractedWorkCandidate): PageDetectionResu
     extractedCategory: candidate.extractedCategory,
     extractedCoverUrl: candidate.extractedCoverUrl, extractedSubtype: candidate.extractedSubtype,
     partContext: candidate.partContext && clean(candidate.partContext),
-    creatorText: candidate.creatorText && clean(candidate.creatorText), releaseYear: candidate.releaseYear,
+    creatorText, releaseYear: candidate.releaseYear,
     ...(typeof candidate.isNsfw === 'boolean' ? { isNsfw: candidate.isNsfw } : {}),
     ...(matchedRuleBadge ? { matchedRuleBadge } : {}),
     extractionMethod: candidate.extractionMethod,

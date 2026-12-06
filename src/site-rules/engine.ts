@@ -1,5 +1,5 @@
 import { parseHTML } from 'linkedom';
-import { matchMirrorSourceUrl } from '../vendor/shared/index.js';
+import { matchMirrorSourceUrl, sanitizeCreatorText } from '../vendor/shared/index.js';
 import { builtinRules } from './builtin-rules';
 import { extractJsonLdFromDocument, extractWithDeclarativeRules } from './declarative-engine';
 import type { DeclarativeSiteRule } from './declarative-schema';
@@ -8,8 +8,34 @@ import { extractSupplementalTitles } from './title-extractor';
 import { SiteRuleSchema, WorkCategorySchema, type AiFallbackExtractor, type ExtractedWorkCandidate, type SiteRule, type WorkCategory } from './types';
 
 const text = (value: string | null | undefined): string => (value ?? '').replace(/\s+/g, ' ').trim();
+
+const SPOTIFY_TITLE_SUFFIX_RE =
+  /\s*(?:[|｜]\s*Listen\s+to\s+(?:the\s+)?(?:Podcast|Album|Song|Track|Music)\s+on\s+Spotify|[|｜–—-]\s*(?:Podcast|Episode)\s+on\s+Spotify|[|｜–—-]\s*Spotify|\s+on\s+Spotify)\s*$/i;
+const SPOTIFY_TYPE_BY_RE =
+  /\s*[-–—]\s*(?:Album|Single|EP|Compilation|Track|Song(?:\s*(?:,\s*Lyrics\s*,?\s*and\s+Music\s+Video|\s+and\s+Lyrics))?)\s+by\s+.+$/i;
+const SPOTIFY_PATH_RE = /^\/(?:intl-[a-z-]+\/)?(track|album|show|episode)\/([A-Za-z0-9]+)(?:\/|$)/i;
+const SPOTIFY_PODCAST_PREFIX_RE = /^(?:Podcast|Episode|播客|单集|單集|ポッドキャスト|エピソード|팟캐스트|에피소드)$/i;
+const SPOTIFY_MUSIC_TYPE_PREFIX_RE = /^(?:Song|Album|Single|EP|Compilation|Track|歌曲|专辑|專輯|曲|アルバム|곡|앨범)$/i;
+const SPOTIFY_DESC_NOISE_RE = /^(?:(?:18|19|20|21)\d{2}\.?|\d+\s*(?:songs?|tracks?|episodes?|min|mins|hr|hrs|首歌曲|曲)|Spotify)$/i;
+
+function cleanSpotifyTitle(value: string, isSpotifyHost = false): string {
+  const collapsed = text(value);
+  if (!collapsed) return '';
+  const hasSuffix = SPOTIFY_TITLE_SUFFIX_RE.test(collapsed);
+  const hasTypeBy = SPOTIFY_TYPE_BY_RE.test(collapsed);
+  if (!hasSuffix && !(isSpotifyHost && hasTypeBy)) return collapsed;
+  let cleaned = collapsed
+    .replace(SPOTIFY_TITLE_SUFFIX_RE, '')
+    .replace(SPOTIFY_TYPE_BY_RE, '')
+    .trim();
+  if (/^Listen\s+to\s+/i.test(cleaned)) {
+    cleaned = cleaned.replace(/^Listen\s+to\s+/i, '').trim();
+  }
+  return cleaned || collapsed;
+}
+
 const cleanTitle = (value: string): string =>
-  text(value)
+  cleanSpotifyTitle(text(value))
     .replace(/^Save \d+% on (.+?) on Steam$/i, '$1')
     .replace(/^在 Steam 上购买\s+(.+?)(?:\s+立省\s*\d+%)?$/i, '$1')
     .replace(/^Steam 上的\s*/i, '')
@@ -73,17 +99,206 @@ function year(value: string): number | undefined {
   return match ? Number(match[0]) : undefined;
 }
 
+function joinSanitizedCreators(values: unknown[]): string | undefined {
+  const seen = new Set<string>();
+  const unique: string[] = [];
+  for (const val of values) {
+    const cleaned = sanitizeCreatorText(val, 200);
+    if (!cleaned) continue;
+    const key = cleaned.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    unique.push(cleaned);
+  }
+  return unique.length > 0 ? sanitizeCreatorText(unique.join(', '), 200) : undefined;
+}
+
+function creatorFromJsonLd(value: unknown): string | undefined {
+  if (typeof value === 'string') return sanitizeCreatorText(value, 200);
+  if (Array.isArray(value)) return joinSanitizedCreators(value.map((item) => creatorFromJsonLd(item)));
+  if (value && typeof value === 'object') {
+    const obj = value as Record<string, unknown>;
+    return creatorFromJsonLd(obj.name ?? obj.alternateName);
+  }
+  return undefined;
+}
+
+interface SpotifyPageMatch {
+  externalId: string;
+  canonicalUrl: string;
+  extractedSubtype: 'single' | 'album' | 'podcast';
+}
+
+function matchSpotifyUrl(rawUrl: string): SpotifyPageMatch | undefined {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.hostname.toLowerCase() !== 'open.spotify.com') return undefined;
+    const match = parsed.pathname.match(SPOTIFY_PATH_RE);
+    if (!match) return undefined;
+    const kind = match[1].toLowerCase() as 'track' | 'album' | 'show' | 'episode';
+    const id = match[2];
+    return {
+      externalId: `${kind}/${id}`,
+      canonicalUrl: `https://open.spotify.com/${kind}/${id}`,
+      extractedSubtype: kind === 'track' ? 'single' : kind === 'album' ? 'album' : 'podcast',
+    };
+  } catch (error) {
+    console.warn('[touched.page] Invalid URL during Spotify match:', error);
+    return undefined;
+  }
+}
+
+interface SpotifyNextData {
+  title?: string;
+  creatorText?: string;
+  releaseYear?: number;
+  coverUrl?: string;
+}
+
+function extractSpotifyNextData(document: Document): SpotifyNextData | undefined {
+  const raw = document.querySelector('script#__NEXT_DATA__')?.textContent?.trim();
+  if (!raw) return undefined;
+  try {
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    const props = parsed?.props as Record<string, unknown> | undefined;
+    const pageProps = props?.pageProps as Record<string, unknown> | undefined;
+    const state = pageProps?.state as Record<string, unknown> | undefined;
+    const data = state?.data as Record<string, unknown> | undefined;
+    const entity = data?.entity as Record<string, unknown> | undefined;
+    if (!entity || typeof entity !== 'object') return undefined;
+    const rawTitle = typeof entity.title === 'string'
+      ? entity.title
+      : typeof entity.name === 'string'
+        ? entity.name
+        : undefined;
+    const artists = Array.isArray(entity.artists)
+      ? joinSanitizedCreators(
+          entity.artists.map((a) => (a && typeof a === 'object' ? (a as Record<string, unknown>).name : a)),
+        )
+      : undefined;
+    const subtitle = typeof entity.subtitle === 'string' ? sanitizeCreatorText(entity.subtitle, 200) : undefined;
+    const releaseObj = entity.releaseDate as Record<string, unknown> | string | undefined;
+    const releaseRaw = typeof releaseObj === 'string'
+      ? releaseObj
+      : releaseObj && typeof releaseObj === 'object' && typeof releaseObj.isoString === 'string'
+        ? releaseObj.isoString
+        : '';
+    const coverObj = entity.coverArt as Record<string, unknown> | undefined;
+    const coverSources = Array.isArray(coverObj?.sources) ? coverObj.sources : [];
+    const firstCover = coverSources.find(
+      (s): s is Record<string, unknown> => Boolean(s && typeof s === 'object' && typeof (s as Record<string, unknown>).url === 'string'),
+    );
+    const coverUrl = typeof firstCover?.url === 'string' ? firstCover.url : undefined;
+    return {
+      ...(rawTitle ? { title: cleanTitle(rawTitle) } : {}),
+      ...(artists || subtitle ? { creatorText: artists || subtitle } : {}),
+      ...(year(releaseRaw) ? { releaseYear: year(releaseRaw) } : {}),
+      ...(coverUrl ? { coverUrl } : {}),
+    };
+  } catch (error) {
+    console.warn('[touched.page] Skipping invalid Spotify __NEXT_DATA__:', error);
+    return undefined;
+  }
+}
+
+function extractSpotifyArtistFromDescription(desc: string, extractedTitle: string): string | undefined {
+  const collapsed = text(desc);
+  if (!collapsed) return undefined;
+  const cleaned = collapsed.replace(/^Listen\s+to\s+.+?\s+on\s+Spotify\.\s*/i, '').trim();
+  const parts = cleaned.split(/\s*·\s*/).map((p) => text(p)).filter(Boolean);
+  if (parts.length >= 2) {
+    let candidate: string | undefined;
+    if (SPOTIFY_PODCAST_PREFIX_RE.test(parts[0])) {
+      candidate = parts[1];
+    } else if (SPOTIFY_MUSIC_TYPE_PREFIX_RE.test(parts[0])) {
+      if (parts.length === 3 && /^(?:18|19|20|21)\d{2}\.?$/.test(parts[2]) && parts[1].toLowerCase() !== extractedTitle.toLowerCase()) {
+        candidate = parts[1];
+      }
+    } else {
+      candidate = parts[0];
+    }
+    if (candidate && !SPOTIFY_DESC_NOISE_RE.test(candidate)) {
+      return sanitizeCreatorText(candidate, 200);
+    }
+  }
+  const epMatch = collapsed.match(/^Listen\s+to\s+this\s+episode\s+from\s+(.+?)\s+on\s+Spotify(?:\.|$)/i);
+  return epMatch ? sanitizeCreatorText(epMatch[1], 200) : undefined;
+}
+
+function extractSpotifyArtistFromTitle(rawTitle: string): string | undefined {
+  const withoutBranding = text(rawTitle).replace(SPOTIFY_TITLE_SUFFIX_RE, '').trim();
+  if (!withoutBranding) return undefined;
+  const match = withoutBranding.match(
+    /\s[-–—]\s*(?:Album|Single|EP|Compilation|Track|Song(?:\s*(?:,\s*Lyrics\s*,?\s*and\s+Music\s+Video|\s+and\s+Lyrics))?)\s+by\s+(.+)$/i,
+  );
+  return match ? sanitizeCreatorText(match[1], 200) : undefined;
+}
+
+function extractSpotifyYearFromDescription(desc: string): number | undefined {
+  const cleaned = text(desc);
+  if (!cleaned) return undefined;
+  const parts = cleaned.split(/\s*·\s*/).map((p) => text(p).replace(/\.+$/, ''));
+  for (let i = parts.length - 1; i >= 0; i--) {
+    if (/^(?:18|19|20|21)\d{2}$/.test(parts[i])) return Number(parts[i]);
+  }
+  return year(cleaned);
+}
+
 export const extractJsonLd = extractJsonLdFromDocument;
 
 function metadata(document: Document, url: string, data: Record<string, unknown>[]): ExtractedWorkCandidate {
   const meta = (key: string): string => select(document, `meta[property="${key}"]@content, meta[name="${key}"]@content`);
   const work = data.find((item) => category(stringValue(item['@type'])) !== 'other')
     ?? data.find((item) => typeof item.name === 'string') ?? {};
-  const canonicalUrl = normalized(absolute(select(document, 'link[rel="canonical"]@href'), url) ?? url);
+  const rawCanonical = normalized(absolute(select(document, 'link[rel="canonical"]@href'), url) ?? url);
+  const spotify = matchSpotifyUrl(url) ?? matchSpotifyUrl(rawCanonical);
+  const canonicalUrl = spotify ? spotify.canonicalUrl : rawCanonical;
   const type = meta('og:type');
-  const extractedCategory = category(type) !== 'other' ? category(type) : category(stringValue(work['@type']));
-  const extractedTitle = cleanTitle(meta('og:title') || stringValue(work.name) || select(document, 'title'));
-  const namespace = new URL(canonicalUrl).hostname;
+  const extractedCategory = spotify
+    ? 'audio'
+    : (category(type) !== 'other' ? category(type) : category(stringValue(work['@type'])));
+  const rawOgTitle = meta('og:title');
+  const rawDocTitle = select(document, 'title');
+  const spotifyNextData = spotify ? extractSpotifyNextData(document) : undefined;
+  let extractedTitle = cleanSpotifyTitle(
+    cleanTitle(rawOgTitle || stringValue(work.name) || rawDocTitle),
+    Boolean(spotify),
+  );
+  if (spotify && (!extractedTitle || /^Spotify(?:\s*[–-]\s*Web\s+Player.*)?$/i.test(extractedTitle))) {
+    if (spotifyNextData?.title) extractedTitle = cleanSpotifyTitle(spotifyNextData.title, true);
+  }
+  const namespace = spotify ? 'spotify' : new URL(canonicalUrl).hostname;
+  const externalId = spotify ? spotify.externalId : canonicalUrl;
+  const ogDescription = meta('og:description');
+  const metaDescription = meta('description');
+  const musicianDescriptions = joinSanitizedCreators(
+    [...document.querySelectorAll('meta[name="music:musician_description"], meta[property="music:musician_description"]')]
+      .map((node) => node.getAttribute('content')),
+  );
+  const jsonLdCreator =
+    creatorFromJsonLd(work.author)
+    ?? creatorFromJsonLd(work.creator)
+    ?? creatorFromJsonLd(work.director)
+    ?? creatorFromJsonLd(work.byArtist);
+  const creatorText = spotify
+    ? musicianDescriptions
+      ?? spotifyNextData?.creatorText
+      ?? jsonLdCreator
+      ?? extractSpotifyArtistFromDescription(ogDescription, extractedTitle)
+      ?? extractSpotifyArtistFromDescription(metaDescription, extractedTitle)
+      ?? extractSpotifyArtistFromTitle(rawDocTitle)
+      ?? extractSpotifyArtistFromTitle(rawOgTitle)
+      ?? sanitizeCreatorText(meta('author'), 200)
+    : jsonLdCreator
+      ?? musicianDescriptions
+      ?? sanitizeCreatorText(meta('author'), 200);
+  const releaseYear = year(stringValue(work.datePublished))
+    ?? year(meta('music:release_date'))
+    ?? (spotify
+      ? extractSpotifyYearFromDescription(ogDescription)
+        ?? extractSpotifyYearFromDescription(metaDescription)
+        ?? spotifyNextData?.releaseYear
+      : undefined);
   const supplemental = extractSupplementalTitles({
     document,
     namespace,
@@ -92,16 +307,17 @@ function metadata(document: Document, url: string, data: Record<string, unknown>
   });
   return {
     namespace,
-    externalId: canonicalUrl,
+    externalId,
     rawUrl: url,
     canonicalUrl,
     extractedTitle,
     ...(supplemental.originalTitle ? { originalTitle: supplemental.originalTitle } : {}),
     ...(supplemental.localizedTitles ? { localizedTitles: supplemental.localizedTitles } : {}),
-    extractedCoverUrl: absolute(meta('og:image') || stringValue(work.image), canonicalUrl),
+    extractedCoverUrl: absolute(meta('og:image') || stringValue(work.image) || spotifyNextData?.coverUrl || '', canonicalUrl),
     extractedCategory,
-    releaseYear: year(stringValue(work.datePublished)),
-    creatorText: stringValue(work.author ?? work.creator ?? work.director) || undefined,
+    ...(spotify ? { extractedSubtype: spotify.extractedSubtype } : {}),
+    releaseYear,
+    creatorText: sanitizeCreatorText(creatorText, 200),
     extractionMethod: 'opengraph',
     rawMetadata: { openGraphType: type, jsonLd: data },
   };
@@ -160,7 +376,8 @@ function applyRule(rule: SiteRule, match: RegExpMatchArray, document: Document, 
     extractedCategory,
     extractedSubtype: extract.defaultSubtype,
     releaseYear: year(select(document, extract.yearSelector)) ?? fallback.releaseYear,
-    creatorText: select(document, extract.creatorSelector) || fallback.creatorText,
+    creatorText: sanitizeCreatorText(select(document, extract.creatorSelector), 200)
+      ?? sanitizeCreatorText(fallback.creatorText, 200),
     partContext: select(document, extract.partContextSelector) || undefined,
     extractionMethod: 'site_rule',
     rawMetadata: { ...fallback.rawMetadata, ruleId: rule.id, ruleName: rule.name, captures: [...match] },
@@ -229,7 +446,7 @@ export async function extractFromHtmlAndUrl({ url, html, customRules = [], decla
         extractedCoverUrl: absolute(inferred.extractedCoverUrl ?? '', candidate.canonicalUrl) ?? candidate.extractedCoverUrl,
         extractedSubtype: inferred.extractedSubtype ?? candidate.extractedSubtype,
         releaseYear: inferred.releaseYear ?? candidate.releaseYear,
-        creatorText: inferred.creatorText ?? candidate.creatorText,
+        creatorText: sanitizeCreatorText(inferred.creatorText, 200) ?? sanitizeCreatorText(candidate.creatorText, 200),
         partContext: inferred.partContext ?? candidate.partContext,
         extractionMethod: 'ai_fallback',
         rawMetadata: { ...candidate.rawMetadata, ai: inferred.rawMetadata ?? {} },
@@ -237,5 +454,5 @@ export async function extractFromHtmlAndUrl({ url, html, customRules = [], decla
     }
   }
   const isNsfw = detectNsfwSignal({ namespace: candidate.namespace, url: effectiveUrl, html, rawMetadata: candidate.rawMetadata });
-  return { ...candidate, isNsfw };
+  return { ...candidate, creatorText: sanitizeCreatorText(candidate.creatorText, 200), isNsfw };
 }
