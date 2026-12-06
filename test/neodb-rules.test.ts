@@ -125,5 +125,12 @@ describe('NeoDB starter declarative site rules & shorthand', () => {
       category: 'screen',
       subtype: 'tv',
     });
+    expect(parseSourceShorthand('neodb:performance/4QIrOuQMrHHQEffriXYhFy')).toEqual({
+      namespace: 'neodb',
+      externalId: 'performance/4QIrOuQMrHHQEffriXYhFy',
+      canonicalUrl: 'https://neodb.social/performance/4QIrOuQMrHHQEffriXYhFy',
+      category: 'other',
+      subtype: 'performance',
+    });
   });
 });

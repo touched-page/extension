@@ -144,7 +144,8 @@ const KNOWN_PATTERNS: Array<{
       const id = `${kind}/${m[2]}`;
       const category: WorkCategory = kind === 'book' ? 'book'
         : kind === 'game' ? 'game'
-          : (kind === 'album' || kind === 'podcast') ? 'audio' : 'screen';
+          : (kind === 'album' || kind === 'podcast') ? 'audio'
+            : kind.startsWith('performance') ? 'other' : 'screen';
       const subtype = kind === 'movie' ? 'movie'
         : kind.startsWith('tv') ? 'tv'
           : kind === 'album' ? 'album'
