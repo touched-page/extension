@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import contentEntrypoint from '../src/entrypoints/content';
 import {
   ALLOWED_BRIDGE_ORIGIN,
+  ALLOWED_BRIDGE_ORIGINS,
   fetchLocalImageDataUrl,
   installPageImageBridge,
   isAllowedBridgeCdnHost,
@@ -55,18 +56,27 @@ afterEach(() => {
 });
 
 describe('origin and sender validation', () => {
-  it('allows only exact https://touched.page origin and rejects subdomains, localhost, http, and invalid URLs', () => {
-    expect(isAllowedBridgeOrigin('https://touched.page')).toBe(true);
-    expect(isAllowedBridgeOrigin('https://touched.page/@lin/poster')).toBe(true);
-    expect(isAllowedBridgeOrigin('https://touched.page:443/@lin/poster')).toBe(true);
+  it('allows exact https://touched.page and https://dev.touched.page origins and rejects other subdomains, localhost, http, and invalid URLs', () => {
+    expect(ALLOWED_BRIDGE_ORIGINS).toEqual(['https://touched.page', 'https://dev.touched.page']);
+    for (const ok of [
+      'https://touched.page',
+      'https://touched.page/@lin/poster',
+      'https://touched.page:443/@lin/poster',
+      'https://dev.touched.page',
+      'https://dev.touched.page/@lin/poster',
+      'https://dev.touched.page:443/@lin/poster',
+    ]) {
+      expect(isAllowedBridgeOrigin(ok), `Expected ${ok} to be allowed`).toBe(true);
+    }
 
     for (const bad of [
       undefined, '', 'null',
-      'https://staging.touched.page/@lin/poster', 'https://sub.touched.page',
-      'http://touched.page/@lin/poster', 'http://localhost:4200/@lin/poster',
-      'https://localhost:4200/@lin/poster', 'http://127.0.0.1:4200/@lin/poster',
-      'https://touched.page:8443/@lin/poster', 'https://user:pass@touched.page/@lin/poster',
-      'https://evil.example/@lin/poster', 'https://touched.page.evil.example',
+      'https://staging.touched.page/@lin/poster', 'https://evil.touched.page/@lin/poster', 'https://sub.touched.page',
+      'https://a.dev.touched.page/@lin/poster', 'http://touched.page/@lin/poster', 'http://dev.touched.page/@lin/poster',
+      'http://localhost:4200/@lin/poster', 'https://localhost:4200/@lin/poster', 'http://127.0.0.1:4200/@lin/poster',
+      'https://touched.page:8443/@lin/poster', 'https://dev.touched.page:8443/@lin/poster',
+      'https://user:pass@touched.page/@lin/poster', 'https://user:pass@dev.touched.page/@lin/poster',
+      'https://evil.example/@lin/poster', 'https://touched.page.evil.example', 'https://dev.touched.page.evil.example',
       'file:///etc/passwd', 'chrome-extension://abcdef/popup.html',
     ]) {
       expect(isAllowedBridgeOrigin(bad), `Expected ${String(bad)} to be rejected`).toBe(false);
@@ -76,6 +86,7 @@ describe('origin and sender validation', () => {
   it('requires top-level frameId === 0 plus matching frame URL, origin, and tab URL', () => {
     expect(isAllowedBridgeSender({ url: 'https://touched.page/@lin/poster', origin: 'https://touched.page', frameId: 0, tab: { id: 1, url: 'https://touched.page/@lin/poster' } })).toBe(true);
     expect(isAllowedBridgeSender({ url: 'https://touched.page/@lin/poster', frameId: 0, tab: { id: 1, url: 'https://touched.page/other' } })).toBe(true);
+    expect(isAllowedBridgeSender({ url: 'https://dev.touched.page/@lin/poster', origin: 'https://dev.touched.page', frameId: 0, tab: { id: 2, url: 'https://dev.touched.page/@lin/poster' } })).toBe(true);
 
     for (const bad of [
       undefined,
@@ -85,7 +96,10 @@ describe('origin and sender validation', () => {
       { url: 'https://touched.page/@lin/poster', origin: 'https://evil.example', frameId: 0, tab: { id: 1, url: 'https://touched.page/@lin/poster' } },
       { url: 'https://touched.page/@lin/poster', origin: 'null', frameId: 0, tab: { id: 1, url: 'https://touched.page/@lin/poster' } },
       { url: 'https://touched.page/@lin/poster', origin: 'https://touched.page', frameId: 0, tab: { id: 1, url: 'https://evil.example' } },
+      { url: 'https://dev.touched.page/@lin/poster', origin: 'https://dev.touched.page', frameId: 0, tab: { id: 1, url: 'https://touched.page/@lin/poster' } },
       { url: 'https://staging.touched.page/@lin/poster', origin: 'https://staging.touched.page', frameId: 0, tab: { id: 1, url: 'https://staging.touched.page/@lin/poster' } },
+      { url: 'https://evil.touched.page/@lin/poster', origin: 'https://evil.touched.page', frameId: 0, tab: { id: 1, url: 'https://evil.touched.page/@lin/poster' } },
+      { url: 'http://dev.touched.page/@lin/poster', origin: 'http://dev.touched.page', frameId: 0, tab: { id: 1, url: 'http://dev.touched.page/@lin/poster' } },
     ] satisfies (MessageSender | undefined)[]) {
       expect(isAllowedBridgeSender(bad)).toBe(false);
     }
@@ -345,6 +359,9 @@ describe('background runtime FETCH_LOCAL_IMAGE and manifest permissions', () => 
   it('includes curated cover CDN hosts in manifest without broad mandatory permissions', () => {
     const m = generateManifest('chrome');
     expect(m.host_permissions[0]).toBe('https://touched.page/*');
+    expect(m.host_permissions).toContain('https://dev.touched.page/*');
+    expect(m.host_permissions).not.toContain('https://*.touched.page/*');
+    expect(m.host_permissions).not.toContain('http://dev.touched.page/*');
     expect(m.optional_host_permissions).toContain('https://*/*');
     for (const host of [
       'https://t.vndb.org/*',
@@ -446,7 +463,7 @@ describe('content script window.postMessage image bridge', () => {
     const postSpy = vi.spyOn(window, 'postMessage');
     const sendMessage = vi.fn(async () => ({}));
 
-    for (const url of ['https://evil.example/', 'https://staging.touched.page/@lin/poster', 'http://localhost:4200/@lin/poster']) {
+    for (const url of ['https://evil.example/', 'https://staging.touched.page/@lin/poster', 'https://evil.touched.page/@lin/poster', 'http://dev.touched.page/@lin/poster', 'http://localhost:4200/@lin/poster']) {
       (window as unknown as { happyDOM: { setURL(u: string): void } }).happyDOM.setURL(url);
       const destroy = installPageImageBridge({ runtime: { sendMessage } }, window);
       window.dispatchEvent(new MessageEvent('message', {
@@ -458,6 +475,35 @@ describe('content script window.postMessage image bridge', () => {
     }
     expect(postSpy).not.toHaveBeenCalled();
     expect(sendMessage).not.toHaveBeenCalled();
+
+    // Exact https://dev.touched.page activates bridge scoped strictly to https://dev.touched.page
+    (window as unknown as { happyDOM: { setURL(u: string): void } }).happyDOM.setURL('https://dev.touched.page/@lin/poster');
+    const devDestroy = installPageImageBridge({ runtime: { sendMessage } }, window);
+    try {
+      expect(postSpy).toHaveBeenCalledWith(
+        { source: 'touched-extension', type: 'touched:bridge-ready', version: 1 },
+        'https://dev.touched.page',
+      );
+      postSpy.mockClear();
+      window.dispatchEvent(new MessageEvent('message', {
+        source: window,
+        origin: 'https://touched.page',
+        data: { source: 'touched-page', type: 'touched:bridge-ping', requestId: 'cross-origin-ignored' },
+      }));
+      expect(postSpy).not.toHaveBeenCalled();
+      window.dispatchEvent(new MessageEvent('message', {
+        source: window,
+        origin: 'https://dev.touched.page',
+        data: { source: 'touched-page', type: 'touched:bridge-ping', requestId: 'dev-ping-1' },
+      }));
+      expect(postSpy).toHaveBeenCalledWith(
+        { source: 'touched-extension', type: 'touched:bridge-pong', requestId: 'dev-ping-1', version: 1 },
+        'https://dev.touched.page',
+      );
+    } finally {
+      devDestroy();
+      postSpy.mockClear();
+    }
 
     // Non-top frame check
     (window as unknown as { happyDOM: { setURL(u: string): void } }).happyDOM.setURL('https://touched.page/@lin/poster');

@@ -7,6 +7,11 @@ import {
 } from './text-bridge';
 
 export const ALLOWED_BRIDGE_ORIGIN = 'https://touched.page';
+export const ALLOWED_BRIDGE_ORIGINS = [
+  'https://touched.page',
+  'https://dev.touched.page',
+] as const;
+const ALLOWED_BRIDGE_ORIGIN_SET = new Set<string>(ALLOWED_BRIDGE_ORIGINS);
 export const BRIDGE_VERSION = 1;
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 export const MAX_IMAGE_URL_LENGTH = 2048;
@@ -21,12 +26,18 @@ export type FetchLocalImageResult = { ok: true; dataUrl: string } | { ok: false;
 export interface BridgeSenderLike { url?: string; origin?: string; frameId?: number; tab?: { id?: number; url?: string }; }
 export interface BridgeRuntimeLike { runtime: { sendMessage(message: unknown): Promise<unknown> }; }
 
-/** Strict exact production origin only: rejects subdomains, localhost, http, and credentials. */
+/** Strict exact trusted origins only: rejects arbitrary subdomains, localhost, http, non-default ports, and credentials. */
 export function isAllowedBridgeOrigin(pageUrl: string | undefined): boolean {
   if (typeof pageUrl !== 'string' || !pageUrl.trim()) return false;
   try {
     const parsed = new URL(pageUrl.trim());
-    return parsed.protocol === 'https:' && parsed.port === '' && parsed.origin === ALLOWED_BRIDGE_ORIGIN && !parsed.username && !parsed.password;
+    return (
+      parsed.protocol === 'https:' &&
+      parsed.port === '' &&
+      ALLOWED_BRIDGE_ORIGIN_SET.has(parsed.origin) &&
+      !parsed.username &&
+      !parsed.password
+    );
   } catch (error) { void error; return false; }
 }
 
@@ -149,13 +160,14 @@ export async function fetchLocalImageDataUrl(url: string, fetcher: typeof fetch 
 
 export function installPageImageBridge(api: BridgeRuntimeLike, win: Window = window): () => void {
   if (typeof win === 'undefined' || win.top !== win || win.self !== win) return () => {};
-  if (!isAllowedBridgeOrigin(win.location?.href) || win.location.origin !== ALLOWED_BRIDGE_ORIGIN) return () => {};
-  const post = (payload: Record<string, unknown>) => win.postMessage({ source: 'touched-extension', ...payload }, ALLOWED_BRIDGE_ORIGIN);
+  const pageOrigin = win.location?.origin;
+  if (!isAllowedBridgeOrigin(win.location?.href) || !pageOrigin || !ALLOWED_BRIDGE_ORIGIN_SET.has(pageOrigin)) return () => {};
+  const post = (payload: Record<string, unknown>) => win.postMessage({ source: 'touched-extension', ...payload }, pageOrigin);
   post({ type: 'touched:bridge-ready', version: BRIDGE_VERSION });
 
   const onMessage = (event: MessageEvent) => {
     if (win.top !== win || win.self !== win || event.source !== win) return;
-    if (event.origin !== ALLOWED_BRIDGE_ORIGIN || win.location.origin !== ALLOWED_BRIDGE_ORIGIN || !isAllowedBridgeOrigin(win.location.href)) return;
+    if (event.origin !== pageOrigin || win.location.origin !== pageOrigin || !isAllowedBridgeOrigin(win.location.href)) return;
     const msg = event.data as Record<string, unknown> | null | undefined;
     if (!msg || typeof msg !== 'object' || msg.source !== 'touched-page') return;
     const requestId = msg.requestId;

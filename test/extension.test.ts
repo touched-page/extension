@@ -413,7 +413,7 @@ describe('manifest, zero-emoji compliance, and built zip artifacts', () => {
     });
     expect(chrome.host_permissions[0]).toBe('https://touched.page/*');
     for (const host of [
-      'https://touched.page/*', 'http://127.0.0.1:4200/*', 'http://localhost:4200/*',
+      'https://touched.page/*', 'https://dev.touched.page/*', 'http://127.0.0.1:4200/*', 'http://localhost:4200/*',
       'https://store.steampowered.com/*', 'https://bgm.tv/*', 'https://bangumi.tv/*', 'https://chii.in/*',
       'https://book.douban.com/*', 'https://movie.douban.com/*', 'https://www.douban.com/*',
       'https://vndb.org/*', 'https://erogamescape.dyndns.org/*',
@@ -483,6 +483,8 @@ describe('manifest, zero-emoji compliance, and built zip artifacts', () => {
     }
     expect(built.host_permissions[0]).toBe('https://touched.page/*');
     expect(built.host_permissions).toContain('https://touched.page/*');
+    expect(built.host_permissions).toContain('https://dev.touched.page/*');
+    expect(built.host_permissions).not.toContain('https://*.touched.page/*');
     expect(built.host_permissions).toContain('http://127.0.0.1:4200/*');
     expect(built.host_permissions).toContain('http://localhost:4200/*');
     expect(built.optional_host_permissions).toContain('https://*/*');

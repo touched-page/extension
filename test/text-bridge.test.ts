@@ -339,15 +339,31 @@ describe('background FETCH_LOCAL_TEXT and content script touched:fetch-text roun
     });
     expect(adapter.get).not.toHaveBeenCalled();
 
+    const devSender: MessageSender = {
+      url: 'https://dev.touched.page/works/search', origin: 'https://dev.touched.page',
+      frameId: 0, tab: { id: 10, url: 'https://dev.touched.page/works/search' },
+    };
+    const devRes = await send(
+      { type: 'FETCH_LOCAL_TEXT', url: 'https://openlibrary.org/works/OL1W.json' },
+      devSender,
+    );
+    expect(devRes).toMatchObject({ data: { ok: true, status: 200 } });
+
     const blockedRes = await send(
       { type: 'FETCH_LOCAL_TEXT', url: 'https://169.254.169.254/latest/meta-data/' }, trustedSender,
     );
     expect(blockedRes).toEqual({ data: { ok: false, error: 'Invalid or blocked URL' } });
-    expect(fetcher).toHaveBeenCalledTimes(1);
+    const devDestBlocked = await send(
+      { type: 'FETCH_LOCAL_TEXT', url: 'https://dev.touched.page/api/me' }, devSender,
+    );
+    expect(devDestBlocked).toEqual({ data: { ok: false, error: 'Invalid or blocked URL' } });
+    expect(fetcher).toHaveBeenCalledTimes(2);
 
     const badSenders: MessageSender[] = [
       { url: 'https://evil.example/x', origin: 'https://evil.example', frameId: 0, tab: { id: 1, url: 'https://evil.example/x' } },
       { url: 'https://staging.touched.page/works/search', origin: 'https://staging.touched.page', frameId: 0, tab: { id: 2, url: 'https://staging.touched.page/works/search' } },
+      { url: 'https://evil.touched.page/works/search', origin: 'https://evil.touched.page', frameId: 0, tab: { id: 2, url: 'https://evil.touched.page/works/search' } },
+      { url: 'http://dev.touched.page/works/search', origin: 'http://dev.touched.page', frameId: 0, tab: { id: 2, url: 'http://dev.touched.page/works/search' } },
       { url: 'http://localhost:4200/works/search', origin: 'http://localhost:4200', frameId: 0, tab: { id: 3, url: 'http://localhost:4200/works/search' } },
       { url: 'https://touched.page/works/search', origin: 'https://touched.page', frameId: 1, tab: { id: 4, url: 'https://touched.page/works/search' } },
       { url: 'https://evil.example/frame', origin: 'https://evil.example', frameId: 0, tab: { id: 5, url: 'https://touched.page/works/search' } },
@@ -358,7 +374,7 @@ describe('background FETCH_LOCAL_TEXT and content script touched:fetch-text roun
         error: '请求未完成，请检查扩展设置与网络。',
       });
     }
-    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(fetcher).toHaveBeenCalledTimes(2);
     expect(adapter.get).not.toHaveBeenCalled();
   });
 

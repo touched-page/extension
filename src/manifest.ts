@@ -30,6 +30,7 @@ export const SUPPORTED_SITE_HOST_PERMISSIONS = [
 
 export const DEFAULT_HOST_PERMISSIONS = [
   'https://touched.page/*',
+  'https://dev.touched.page/*',
   'http://127.0.0.1:4200/*',
   'http://localhost:4200/*',
   ...SUPPORTED_SITE_HOST_PERMISSIONS,
